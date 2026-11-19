@@ -75,3 +75,4 @@ DerivedDataCache/*
 
 #intellij files
 .idea
+Plugins/Developer/RiderLink
