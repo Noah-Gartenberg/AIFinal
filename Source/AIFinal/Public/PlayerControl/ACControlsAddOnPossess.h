@@ -35,8 +35,8 @@ protected:
 	TSoftObjectPtr<UInputMappingContext> InputMapping;
 
 	//This is the tooltip ui to display to the screen for that object --- generic type for right now
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category = "Input")
-	TSoftClassPtr<UUserWidget> ControlsDisplay;
+	// UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category = "Input")
+	// TSoftClassPtr<UUserWidget> ControlsDisplay;
 
 	// UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category = "Input")
 	// TObjectPtr<UUserWidget> ControlsDisplayRef;
