@@ -1,0 +1,51 @@
+﻿// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "UObject/Interface.h"
+#include "Interactable.generated.h"
+
+class ADetachablePlayerController;
+// This class does not need to be modified.
+UINTERFACE(BlueprintType)
+class UInteractable : public UInterface
+{
+	GENERATED_BODY()
+};
+
+/**
+ * @author Noah Gartenberg
+ * @date created: 11/19/2026
+ * @date last modified: 11/19/2026
+ *
+ * This class provides a common foundation of method calls for the objects a player can interact with
+ * Not all objects can be interacted with at once, and not all have the same allow conditions
+ */
+class AIFINAL_API IInteractable
+{
+	GENERATED_BODY()
+
+	// Add interface functions to this class. This is the class that will be inherited to implement this interface.
+	
+	
+public:
+	// Executes any functionality when the player begins interacting with the object
+	UFUNCTION()
+	virtual void StartInteract(ADetachablePlayerController* Control);
+	// Optional function call --- executes a call each tick mid-interaction
+	UFUNCTION()
+	virtual void InteractTick(ADetachablePlayerController* Control, float deltaTime);
+
+	// Executes any functionality when the player begins interacting with the object
+	UFUNCTION()
+	virtual void EndInteract(ADetachablePlayerController* Control);
+
+	// Returns true if the player can interact with the object or false otherwise
+	UFUNCTION()
+	virtual bool CanInteract();
+
+	// Returns true if the object should tick each frame during an interaction 
+	UFUNCTION()
+	virtual bool ShouldTickInteract();
+};
