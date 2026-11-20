@@ -3,3 +3,4 @@
 
 # Example folder using LFS
 Content/Levels/** filter=lfs diff=lfs merge=lfs -text
+Content/Input/** filter=lfs diff=lfs merge=lfs -text
