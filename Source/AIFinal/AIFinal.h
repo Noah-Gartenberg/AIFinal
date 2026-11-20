@@ -4,5 +4,5 @@
 
 #include "CoreMinimal.h"
 
-/** Main log category used across project */
-DECLARE_LOG_CATEGORY_EXTERN(LogAIFinal,Log,All);
+/** Main log category used across the project */
+DECLARE_LOG_CATEGORY_EXTERN(LogAIFinal,Log, All);
