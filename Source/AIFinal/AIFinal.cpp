@@ -4,3 +4,5 @@
 #include "Modules/ModuleManager.h"
 
 IMPLEMENT_PRIMARY_GAME_MODULE( FDefaultGameModuleImpl, AIFinal, "AIFinal" );
+
+DEFINE_LOG_CATEGORY(LogAIFinal);
