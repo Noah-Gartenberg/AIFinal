@@ -32,7 +32,7 @@ protected:
 	
 	//the controls used to control this pawn
 	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category = "Input")
-	TSoftObjectPtr<UInputMappingContext> InputMapping;
+	TObjectPtr<UInputMappingContext> InputMapping;
 
 	//This is the tooltip ui to display to the screen for that object --- generic type for right now
 	// UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category = "Input")

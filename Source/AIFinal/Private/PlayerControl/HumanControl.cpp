@@ -8,11 +8,15 @@
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "PlayerControl/ACControlsAddOnPossess.h"
 
 
 // Sets default values
 AHumanControl::AHumanControl()
 {
+	//make control component
+	ControlBindingComponent = CreateDefaultSubobject<UAcControlsAddOnPossess>("BindToControlsComponent");
+	
 	// Set size for collision capsule
 	GetCapsuleComponent()->InitCapsuleSize(55.f, 96.0f);
 	
@@ -64,7 +68,7 @@ void AHumanControl::Tick(float DeltaTime)
 void AHumanControl::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
-
+	
 	// Set up action bindings
 	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent))
 	{

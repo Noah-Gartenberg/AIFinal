@@ -26,15 +26,16 @@ void ADetachablePlayerController::BeginPlay()
 
 void ADetachablePlayerController::OnPossess(APawn* InPawn)
 {
-	//add input mapping contexts to ensure that the inputs are all set up before they're possessed?
-	if (UAcControlsAddOnPossess* controlled = InPawn->GetComponentByClass<UAcControlsAddOnPossess>())
-	{
-		controlled->RemoveControls(this,this->InputComponent);
-	}
-	
 	Super::OnPossess(InPawn);
 
 	//if possessing something not the human... idk do stuff? 
+	//add input mapping contexts to ensure that the inputs are all set up before they're possessed?
+	if (UAcControlsAddOnPossess* controlled = InPawn->GetComponentByClass<UAcControlsAddOnPossess>())
+	{
+		controlled->SetUpControls(this,this->InputComponent);
+	}
+	
+	
 }
 
 void ADetachablePlayerController::OnUnPossess()

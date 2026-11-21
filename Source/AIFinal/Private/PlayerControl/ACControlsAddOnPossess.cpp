@@ -28,22 +28,30 @@ void UAcControlsAddOnPossess::BeginPlay()
 
 void UAcControlsAddOnPossess::SetUpControls(class AController* Controller, class UInputComponent* PlayerInputComponent)
 {
+	if (!InputMapping)
+	{
+		return;
+	}
 	if (auto PlayerController = Cast<APlayerController>(Controller))
 	{
 		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
 		{
-			Subsystem->AddMappingContext(InputMapping.LoadSynchronous(), InputPriority);
+			Subsystem->AddMappingContext(InputMapping, InputPriority);
 		}
 	}
 }
 
 void UAcControlsAddOnPossess::RemoveControls(AController* Controller, class UInputComponent* PlayerInputComponent)
 {
+	if (!InputMapping)
+	{
+		return;
+	}
 	if (auto PlayerController = Cast<APlayerController>(Controller))
 	{
 		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
 		{
-			Subsystem->RemoveMappingContext(InputMapping.LoadSynchronous());
+			Subsystem->RemoveMappingContext(InputMapping);
 		}
 	}
 }

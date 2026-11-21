@@ -44,7 +44,7 @@ class AIFINAL_API AHumanControl : public ACharacter
 	UCameraComponent* FirstPersonCameraComponent;
 
 	/** controls */
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Components", meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Components", meta = (AllowPrivateAccess = "true"))
 	UAcControlsAddOnPossess* ControlBindingComponent;
 
 protected:
