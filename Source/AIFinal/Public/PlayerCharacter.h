@@ -1,0 +1,122 @@
+﻿// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "AIFinal.h"
+#include "GameFramework/Character.h"
+#include "Interfaces/PawnHasIMC.h"
+#include "PlayerCharacter.generated.h"
+
+/**
+ * This class exists to provide the basic player functionality
+ *
+ * Health (necessary --- static integer)
+ * Movement (necessary)
+ *	Sprint
+ *	Crouch
+ * Looking around (necessary)
+ * Jumping/Flight (necessary)
+ * - Anchor/Grapple hook
+ * The capability for interaction (necessary --- possessing)
+ * - Using
+ * - Picking up
+ * - Moving
+ * - Placing
+ * capability for using objects (inventory --- how?)
+ * - Blow torch
+ * - Repair kit
+ * - O2 tank (automatic)
+ * - flare gun
+ * - Healing item
+ * 
+ */
+
+struct FInputActionValue;
+class UCameraComponent;
+class UInputAction;
+DECLARE_LOG_CATEGORY_EXTERN(FLogCategoryLogAIFinal, Log, All);
+
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FDamagedDelegate,float,LifePercent);
+UCLASS(Abstract,BlueprintType,Blueprintable)
+class AIFINAL_API APlayerCharacter : public ACharacter, public IPawnHasIMC
+{
+	GENERATED_BODY()
+
+	/** Pawn mesh: first person view (arms; seen only by self) */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Components", meta = (AllowPrivateAccess = "true"))
+	USkeletalMeshComponent* FirstPersonMesh;
+
+	/** First person camera */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Components", meta = (AllowPrivateAccess = "true"))
+	UCameraComponent* FirstPersonCameraComponent;
+	
+	/** Name of the first person mesh weapon socket */
+	UPROPERTY(EditAnywhere, Category ="Weapons")
+	FName FirstPersonWeaponSocket = FName("HandGrip_L");
+
+protected:
+	// Input actions
+
+	UPROPERTY(EditAnywhere,Category="Input")
+	TObjectPtr<UInputMappingContext> InputMappingContext;
+	
+	UPROPERTY(EditAnywhere, Category ="Input")
+	TObjectPtr<UInputAction> JetpackAction;
+
+	/** Move Input Action */
+	UPROPERTY(EditAnywhere, Category ="Input")
+	TObjectPtr<UInputAction> MoveAction;
+
+	/** Look Input Action */
+	UPROPERTY(EditAnywhere, Category ="Input")
+	TObjectPtr<UInputAction> LookAction;
+	
+protected:
+	// --- input functions ---
+		// --- Called from input actions
+		// --- do not actually do the changes to call inputs
+
+	void MoveInput(const FInputActionValue& Value);
+	void LookInput(const FInputActionValue& Value);
+	void JetpackInput(const FInputActionValue& Value);
+	//void SprintInput(const FInputActionValue& Value);
+	//void CrouchInput(const FInputActionValue& Value);
+	//void InteractInput(const FInputActionValue& Value);
+	//void AnchorInput(const FInputActionValue& Value);
+	//void GrappleInput(const FInputActionValue& Value);
+	//void InventoryInput(const FInputActionValue& Value);
+	//void UseHotBarItemInput(const FInputActionValue& Value);
+
+		// --- called by the input action bound methods ---
+		// --- actually do changes
+	void Move(float Right, float Forward);
+	void Look(float Yaw, float Pitch);
+	void Jetpack(float Amount);
+public:
+	// Sets default values for this character's properties
+	APlayerCharacter();
+
+protected:
+	// === implementation of interface for IMCs
+	virtual void AddMappingContext(ULocalPlayer* TheLocalPlayer, UInputMappingContext* Context, int Priority) override;
+	virtual void RemoveMappingContext(ULocalPlayer* TheLocalPlayer, UInputMappingContext* Context) override;
+	
+public:
+	//for implementing interface
+	virtual void RemoveMappings(ULocalPlayer* TheLocalPlayer) override;
+	virtual void AddMappings(ULocalPlayer* TheLocalPlayer) override;
+	
+public:
+	// Called to bind functionality to input
+	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+
+public:
+	
+	/** Returns the first person mesh **/
+	USkeletalMeshComponent* GetFirstPersonMesh() const { return FirstPersonMesh; }
+
+	/** Returns first person camera component **/
+	UCameraComponent* GetFirstPersonCameraComponent() const { return FirstPersonCameraComponent; }
+};
