@@ -33,11 +33,11 @@ protected:
 	TObjectPtr<UInputMappingContext> DefaultMappingContext;
 
 	/** Character class to respawn when the possessed pawn is destroyed */
-	UPROPERTY(EditAnywhere, Category="Shooter|Respawn")
+	UPROPERTY(EditAnywhere, Category="Character")
 	TSubclassOf<ACharacter> CharacterClass;
 
 	/** Tag to grant the possessed pawn to flag it as the player */
-	UPROPERTY(EditAnywhere, Category="Shooter|Player")
+	UPROPERTY(EditAnywhere, Category="Player")
 	FName PlayerPawnTag = FName("Player");
 
 protected:

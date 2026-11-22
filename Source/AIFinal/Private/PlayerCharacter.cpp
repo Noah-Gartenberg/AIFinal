@@ -6,8 +6,8 @@
 #include "EnhancedInputSubsystems.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "EnhancedInputComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
-#include "Kismet/GameplayStatics.h"
 
 
 void APlayerCharacter::MoveInput(const FInputActionValue& Value)
@@ -32,6 +32,7 @@ void APlayerCharacter::JetpackInput(const FInputActionValue& Value)
 {
 	//TODO: if the character is walking and a cieling above them exists & isn't too low, or no cieling exists, then jump first before flying
 	//Otherwise, if not walking, fly the correct amount
+	// also coyote time
 }
 
 void APlayerCharacter::Move(float Right, float Forward)
@@ -41,8 +42,8 @@ void APlayerCharacter::Move(float Right, float Forward)
 	if (GetController())
 	{
 		// pass the move inputs
-		AddMovementInput(GetActorRightVector(), Right);
-		AddMovementInput(GetActorForwardVector(), Forward);
+		AddMovementInput(GetActorRightVector(), Right*MoveMultiplier);
+		AddMovementInput(GetActorForwardVector(), Forward*MoveMultiplier);
 	}
 }
 
@@ -54,8 +55,8 @@ void APlayerCharacter::Look(float Yaw, float Pitch)
 	if (GetController())
 	{
 		// pass the rotation inputs
-		AddControllerYawInput(Yaw);
-		AddControllerPitchInput(Pitch);
+		AddControllerYawInput(Yaw * YawChangeMultiplier);
+		AddControllerPitchInput(Pitch * PitchChangeMultiplier);
 	}
 }
 
@@ -133,17 +134,27 @@ void APlayerCharacter::RemoveMappingContext(ULocalPlayer* TheLocalPlayer,UInputM
 
 void APlayerCharacter::RemoveMappings(ULocalPlayer* TheLocalPlayer)
 {
-	this->RemoveMappings(TheLocalPlayer);
+	this->RemoveMappingContext(TheLocalPlayer,InputMappingContext);
 }
 
 void APlayerCharacter::AddMappings(ULocalPlayer* TheLocalPlayer)
 {
-	this->AddMappings(TheLocalPlayer);
+	this->AddMappingContext(TheLocalPlayer,InputMappingContext,InputContextPriority);
 }
 
 // Called to bind functionality to input
 void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
-	Super::SetupPlayerInputComponent(PlayerInputComponent);
+	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent))
+	{
+		//Jetpack
+		EnhancedInputComponent->BindAction(JetpackAction, ETriggerEvent::Triggered, this, &APlayerCharacter::JetpackInput);
+
+		//movement
+		EnhancedInputComponent->BindAction(MoveAction,ETriggerEvent::Triggered,this,&APlayerCharacter::MoveInput);
+
+		//look
+		EnhancedInputComponent->BindAction(LookAction,ETriggerEvent::Triggered,this,&APlayerCharacter::LookInput);
+	}
 }
 

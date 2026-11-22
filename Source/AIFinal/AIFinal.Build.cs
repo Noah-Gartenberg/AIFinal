@@ -25,7 +25,7 @@ public class AIFinal : ModuleRules
 			"AIFinal",
 			"AIFinal/Public",
 			"AIFinal/Public/Interfaces",
-			"AIFinal/Subsystems"
+			"AIFinal/Public/Subsystems"
 		});
 
 		PrivateDependencyModuleNames.AddRange(new string[]

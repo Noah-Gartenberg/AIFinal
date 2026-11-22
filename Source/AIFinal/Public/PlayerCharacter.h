@@ -55,10 +55,26 @@ class AIFINAL_API APlayerCharacter : public ACharacter, public IPawnHasIMC
 	/** Name of the first person mesh weapon socket */
 	UPROPERTY(EditAnywhere, Category ="Weapons")
 	FName FirstPersonWeaponSocket = FName("HandGrip_L");
+protected:
+	// --- movement impacting variables
+
+	
+	//a variable that affects the scale factor of movement
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Input|Movement", meta=(ClampMin=0))
+	float MoveMultiplier = 50;
+
+	//adjusts how fast the player can turn the camera up and down
+	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="Input|Look", meta=(ClampMin=0))
+	float PitchChangeMultiplier = 50;
+
+	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="Input|Look", meta=(ClampMin=0))
+	float YawChangeMultiplier = 70;
 
 protected:
 	// Input actions
-
+	UPROPERTY(EditAnywhere,Category="Input",meta=(ClampMin=0))
+	int InputContextPriority = 0;
+	
 	UPROPERTY(EditAnywhere,Category="Input")
 	TObjectPtr<UInputMappingContext> InputMappingContext;
 	
