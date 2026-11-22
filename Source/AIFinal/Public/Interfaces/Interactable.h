@@ -6,7 +6,7 @@
 #include "UObject/Interface.h"
 #include "Interactable.generated.h"
 
-class ADetachablePlayerController;
+class ADetachableController;
 // This class does not need to be modified.
 UINTERFACE(BlueprintType)
 class UInteractable : public UInterface
@@ -32,20 +32,20 @@ class AIFINAL_API IInteractable
 public:
 	// Executes any functionality when the player begins interacting with the object
 	UFUNCTION()
-	virtual void StartInteract(ADetachablePlayerController* Control);
+	virtual void StartInteract(ADetachableController* Control) {return;}
 	// Optional function call --- executes a call each tick mid-interaction
 	UFUNCTION()
-	virtual void InteractTick(ADetachablePlayerController* Control, float deltaTime);
+	virtual void InteractTick(ADetachableController* Control, float deltaTime) {return;}
 
 	// Executes any functionality when the player begins interacting with the object
 	UFUNCTION()
-	virtual void EndInteract(ADetachablePlayerController* Control);
+	virtual void EndInteract(ADetachableController* Control) {return;}
 
 	// Returns true if the player can interact with the object or false otherwise
 	UFUNCTION()
-	virtual bool CanInteract();
+	virtual bool CanInteract() {return false;}
 
 	// Returns true if the object should tick each frame during an interaction 
 	UFUNCTION()
-	virtual bool ShouldTickInteract();
+	virtual bool ShouldTickInteract() {return false;}
 };
