@@ -24,11 +24,12 @@ class AIFINAL_API UCrouchAbility : public UActorComponent
 {
 	GENERATED_BODY()
 private:
+protected:
 	//indicates if the user is currently crouched (true) or not (false)
 	// this should not change until the character is fully standing
 	UPROPERTY(VisibleAnywhere,BlueprintReadOnly)
 	bool IsCrouched = false;
-protected:
+	
 	//variables for whether (true) or not (false) the crouch is allowed
 	//allowed means enabled, it is not a conversation of if it physically has the space
 	UPROPERTY(EditAnywhere,Category="Crouch|Conditions")
@@ -36,17 +37,17 @@ protected:
 	
 	//Variables for actually setting up the crouch
 	UPROPERTY(EditAnywhere,Category="Crouch|Constants")
-	const float CrouchedCapsuleHalfHeight = 40;
+	float CrouchedCapsuleHalfHeight = 40;
 	UPROPERTY(EditAnywhere,Category="Crouch|Constants")
-	const float StandingCapsuleHalfHeight = 96;
+	float StandingCapsuleHalfHeight = 96;
 	UPROPERTY(EditAnywhere,Category="Crouch|Constants")
-	const float CrouchTime = 0.75f;
+	float CrouchTime = 0.75f;
 	UPROPERTY(EditAnywhere,Category="Crouch|Constants")
-	const float StandTime = 0.75f;
+	float StandTime = 0.75f;
 	UPROPERTY(EditAnywhere,Category="Crouch|Constants")
-	const float CrouchMoveSpeed = 400;
+	float CrouchMoveSpeed = 400;
 	UPROPERTY(EditAnywhere,Category="Crouch|Constants")
-	const float StandingMoveSpeed = 600;
+	float StandingMoveSpeed = 600;
 
 private:
 	//variables for the stand up check --- using a spherecast
@@ -58,15 +59,15 @@ private:
 
 	//the sphere cast starts at the capsule's shrunk location + this offset amount
 	UPROPERTY(EditAnywhere,Category="Crouch|Constants|Stand Up Check")
-	const float StartOffsetFromPos = 30;
+	float StartOffsetFromPos = 30;
 
 	//add this to the sphere cast's local z coordinate to get the local z coordinate of the end of the sphere cast - radius
 	UPROPERTY(EditAnywhere,Category="Crouch|Constants|Stand Up Check")
-	const float SphereCastEndDistance = 60;
+	float SphereCastEndDistance = 60;
 
 	//radius of the sphere cast
 	UPROPERTY(EditAnywhere,Category="Crouch|Constants|Stand Up Check")
-	const float SphereCastRadius= 60;
+	float SphereCastRadius= 60;
 	
 	
 public:
@@ -93,7 +94,7 @@ public:
 	bool GetIsCrouched() {return IsCrouched;}
 protected:
 	// Called when the game starts
-	virtual void BeginPlay() override;
+	//virtual void BeginPlay() override;
 
 	void StartCrouch(UCharacterMovementComponent* CharacterMovement, UCapsuleComponent* Capsule);
 

@@ -23,7 +23,7 @@ bool UCrouchAbility::ToggleCrouch(UCharacterMovementComponent* CharacterMovement
 {
 	//setting boolean value here to ensure I know what this value will become which is what is being returned
 	bool newCrouchingValue = !IsCrouched;
-	if (!IsCrouched && CanCrouch())
+	if (!IsCrouched && CanCrouch)
 	{
 		StartCrouch(CharacterMovement,Capsule);
 	}
