@@ -60,9 +60,19 @@ void APlayerCharacter::Look(float Yaw, float Pitch)
 	}
 }
 
-void APlayerCharacter::Jetpack(float Amount)
+void APlayerCharacter::JumpStart()
 {
-	//TODO: Either fly up or down
+	// tell character movement to jump
+	// can only jump if is walking
+	if (GetCharacterMovement()->IsWalking())
+	{
+		Jump();
+	}
+}
+
+void APlayerCharacter::JumpEnd()
+{
+	StopJumping();
 }
 
 // Sets default values
@@ -147,8 +157,12 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 {
 	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent))
 	{
-		//Jetpack
-		EnhancedInputComponent->BindAction(JetpackAction, ETriggerEvent::Triggered, this, &APlayerCharacter::JetpackInput);
+		//Crouch input handling
+		//EnhancedInputComponent->BindAction(CrouchAction,ETriggerEvent::Triggered,this,&APlayerCharacter::CrouchInput);
+
+		//Jetpack input
+		EnhancedInputComponent->BindAction(JetpackAction,ETriggerEvent::Triggered,this,&APlayerCharacter::Jetpack);
+		EnhancedInputComponent->BindAction(JetpackCanceled,ETriggerEvent::Triggered,this,&APlayerCharacter::JetpackCut);
 
 		//movement
 		EnhancedInputComponent->BindAction(MoveAction,ETriggerEvent::Triggered,this,&APlayerCharacter::MoveInput);

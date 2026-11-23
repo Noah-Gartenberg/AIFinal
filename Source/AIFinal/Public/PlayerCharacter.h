@@ -10,14 +10,18 @@
 
 /**
  * This class exists to provide the basic player functionality
- *
- * Health (necessary --- static integer)
+ * Removing jump ability ensures that I do not need to worry about
+ * any jumping puzzle usage, but does mean I need to worry about players going where they shouldn't
+ *		maybe I embrace this. The player can go anywhere, but often, other things can get to the player
+ *		too. And that doesn't necessarily mean that it is safe
+ *		So yeah, I'll cut jumping and just have jetpack always on outside of the ship
+* Health (necessary --- static integer)
  * Movement (necessary)
- *	Sprint
- *	Crouch
+ *	Sprint (cut --- no jumping, no need for gravity, no need for sprinting)
+ *	Crouch (use to make self smaller --- on hold)
  * Looking around (necessary)
- * Jumping/Flight (necessary)
- * - Anchor/Grapple hook
+ * Flight (necessary --- cut jumping --- priority)
+ * - Anchor/Grapple hook (non-necessary)
  * The capability for interaction (necessary --- possessing)
  * - Using
  * - Picking up
@@ -77,9 +81,6 @@ protected:
 	
 	UPROPERTY(EditAnywhere,Category="Input")
 	TObjectPtr<UInputMappingContext> InputMappingContext;
-	
-	UPROPERTY(EditAnywhere, Category ="Input")
-	TObjectPtr<UInputAction> JetpackAction;
 
 	/** Move Input Action */
 	UPROPERTY(EditAnywhere, Category ="Input")
@@ -88,7 +89,18 @@ protected:
 	/** Look Input Action */
 	UPROPERTY(EditAnywhere, Category ="Input")
 	TObjectPtr<UInputAction> LookAction;
-	
+
+	UPROPERTY(EditAnywhere,Category = "Input")
+	TObjectPtr<UInputAction> JetpackAction;
+
+	UPROPERTY(EditAnywhere,Category="Input")
+	TObjectPtr<UInputAction> JumpAction;
+
+	UPROPERTY(EditAnywhere,Category = "Input")
+	TObjectPtr<UInputAction> CrouchAction;
+
+	UPROPERTY(EditAnywhere,Category="Input")
+	TObjectPtr<UInputAction> SprintAction;
 protected:
 	// --- input functions ---
 		// --- Called from input actions
@@ -97,8 +109,7 @@ protected:
 	void MoveInput(const FInputActionValue& Value);
 	void LookInput(const FInputActionValue& Value);
 	void JetpackInput(const FInputActionValue& Value);
-	//void SprintInput(const FInputActionValue& Value);
-	//void CrouchInput(const FInputActionValue& Value);
+	//void CrouchToggle();
 	//void InteractInput(const FInputActionValue& Value);
 	//void AnchorInput(const FInputActionValue& Value);
 	//void GrappleInput(const FInputActionValue& Value);
@@ -109,6 +120,9 @@ protected:
 		// --- actually do changes
 	void Move(float Right, float Forward);
 	void Look(float Yaw, float Pitch);
+
+	//void CrouchStart();
+	//void CrouchEnd();
 	void Jetpack(float Amount);
 public:
 	// Sets default values for this character's properties
