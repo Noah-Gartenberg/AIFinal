@@ -36,6 +36,7 @@
  * 
  */
 
+class UAcJetpack;
 struct FInputActionValue;
 class UCameraComponent;
 class UInputAction;
@@ -59,6 +60,9 @@ class AIFINAL_API APlayerCharacter : public ACharacter, public IPawnHasIMC
 	/** Name of the first person mesh weapon socket */
 	UPROPERTY(EditAnywhere, Category ="Weapons")
 	FName FirstPersonWeaponSocket = FName("HandGrip_L");
+
+private:
+	bool JetpackActive = false;
 protected:
 	// --- movement impacting variables
 
@@ -123,7 +127,7 @@ protected:
 
 	//void CrouchStart();
 	//void CrouchEnd();
-	void Jetpack(float Amount);
+	void Jetpack(float Direction);
 public:
 	// Sets default values for this character's properties
 	APlayerCharacter();
@@ -141,7 +145,14 @@ public:
 public:
 	// Called to bind functionality to input
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+public:
+	//sets jetpack active to true, sets movement mode to flying, sets gravity to none, sets the orient to rotation to include camera pitch and not just yaw
+	UFUNCTION(BlueprintCallable)
+	void ActivateJetpack();
 
+	//sets jetpack active to false, sets movement mode to walking, sets gravity to none, and orients player to right side right, and sets orient to control rotation to not include camera
+	UFUNCTION(BlueprintCallable)
+	void DeactivateJetpack();
 public:
 	
 	/** Returns the first person mesh **/

@@ -24,15 +24,19 @@ void APlayerCharacter::LookInput(const FInputActionValue& Value)
 	// get the Vector2D look axis
 	FVector2D LookAxisVector = Value.Get<FVector2D>();
 
-	// pass the axis values to the aim input
+	// pass the axis values to the aim input --- invert look pitch to ensure forwards is down
 	Look(LookAxisVector.X, LookAxisVector.Y);
 }
 
 void APlayerCharacter::JetpackInput(const FInputActionValue& Value)
 {
-	//TODO: if the character is walking and a cieling above them exists & isn't too low, or no cieling exists, then jump first before flying
-	//Otherwise, if not walking, fly the correct amount
-	// also coyote time
+	//UE_LOG(LogTemp,Warning,TEXT("Jetpack Input"));
+	float JetpackDirection = FMath::Sign(Value.Get<float>());
+	if (JetpackActive)
+	{
+		Jetpack(JetpackDirection);
+		
+	}
 }
 
 void APlayerCharacter::Move(float Right, float Forward)
@@ -60,19 +64,10 @@ void APlayerCharacter::Look(float Yaw, float Pitch)
 	}
 }
 
-void APlayerCharacter::JumpStart()
+void APlayerCharacter::Jetpack(float Direction)
 {
-	// tell character movement to jump
-	// can only jump if is walking
-	if (GetCharacterMovement()->IsWalking())
-	{
-		Jump();
-	}
-}
-
-void APlayerCharacter::JumpEnd()
-{
-	StopJumping();
+	//FVector newUp = GetControlRotation().RotateVector(FVector(0, 0, 1));
+	AddMovementInput(GetActorUpVector(),Direction*MoveMultiplier);
 }
 
 // Sets default values
@@ -161,8 +156,8 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 		//EnhancedInputComponent->BindAction(CrouchAction,ETriggerEvent::Triggered,this,&APlayerCharacter::CrouchInput);
 
 		//Jetpack input
-		EnhancedInputComponent->BindAction(JetpackAction,ETriggerEvent::Triggered,this,&APlayerCharacter::Jetpack);
-		EnhancedInputComponent->BindAction(JetpackCanceled,ETriggerEvent::Triggered,this,&APlayerCharacter::JetpackCut);
+		EnhancedInputComponent->BindAction(JetpackAction,ETriggerEvent::Ongoing,this,&APlayerCharacter::JetpackInput);
+		//EnhancedInputComponent->BindAction(JetpackCanceled,ETriggerEvent::Triggered,this,&APlayerCharacter::JetpackCut);
 
 		//movement
 		EnhancedInputComponent->BindAction(MoveAction,ETriggerEvent::Triggered,this,&APlayerCharacter::MoveInput);
@@ -170,5 +165,19 @@ void APlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 		//look
 		EnhancedInputComponent->BindAction(LookAction,ETriggerEvent::Triggered,this,&APlayerCharacter::LookInput);
 	}
+}
+
+void APlayerCharacter::ActivateJetpack()
+{
+	JetpackActive = true;
+	GetCharacterMovement()->SetMovementMode(MOVE_Flying);
+	bUseControllerRotationPitch = true;
+}
+
+void APlayerCharacter::DeactivateJetpack()
+{
+	JetpackActive = false;
+	GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+	bUseControllerRotationPitch = false;
 }
 
