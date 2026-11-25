@@ -243,16 +243,16 @@ void APlayerSpaceship::SetGoalThrottle(float NewGoalThrottle)
 
 void APlayerSpaceship::ThrustForceStep()
 {
-	if (CurrentEngineForce == GoalForce)
+	if (CurrentEngineThrust == GoalThrust)
 	{
 		return;
 	}
 
-	float ForceChangeDirection = FMath::Sign(GoalForce-CurrentEngineForce);
+	float ForceChangeDirection = FMath::Sign(GoalThrust-CurrentEngineThrust);
 
-	CurrentEngineForce += ForceChangeDirection * ForceChangeStep;
+	CurrentEngineThrust += ForceChangeDirection * ThrustChangeStep;
 
-	CurrentEngineForce = FMath::Clamp(CurrentEngineForce,ShipStateList[CurrentState]->GetMinThrust(),ShipStateList[CurrentState]->GetMaxThrust());
+	CurrentEngineThrust = FMath::Clamp(CurrentEngineThrust,ShipStateList[CurrentState]->GetMinThrust(),ShipStateList[CurrentState]->GetMaxThrust());
 }
 
 void APlayerSpaceship::ThrottleStep()
@@ -385,6 +385,8 @@ void APlayerSpaceship::Tick(float DeltaTime)
 		//Getting drag
 		FVector LinearDrag = ShipStateList[CurrentState]->GetBackwardsDrag();
 		FVector AngularDrag = ShipStateList[CurrentState]->GetAngularDrag();
+
+				
 		//TODO: Add forwards force and drag forces
 		
 	}

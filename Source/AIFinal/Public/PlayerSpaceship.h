@@ -51,22 +51,30 @@ class AIFINAL_API APlayerSpaceship : public APawn, public IPawnHasIMC
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly,Category="Components", meta = (AllowPrivateAccess = "true"))
 	UPawnMovementComponent* Movement;
 
+	//for the sake of applying forces, this point exists
+	//UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Components",meta=(AllowPrivateAccess="true"))
+	//USceneComponent* PropulsionForceApplicationPosition;
+	//--- commented out so can add in blueprint versions ----
+	
 	//checking for collision, and applying damage
-	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Components",meta = (AllowPrivateAccess="true"))
-	UActorComponent* FastMovementCollision;
+	//UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Components",meta = (AllowPrivateAccess="true"))
+	//UActorComponent* FastMovementCollision;
 
 	//fast moving camera
-	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Components",meta = (AllowPrivateAccess="true"))
-	UCameraComponent* Camera;
-
-	//fast moving spring arm
-	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Components",meta = (AllowPrivateAccess="true"))
-	USpringArmComponent* SpringArm;
+	//UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Components",meta = (AllowPrivateAccess="true"))
+	//UCameraComponent* Camera;
+	//
+	////fast moving spring arm
+	//UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Components",meta = (AllowPrivateAccess="true"))
+	//USpringArmComponent* SpringArm;
 
 public:
 	// Sets default values for this pawn's properties
 	APlayerSpaceship();
 
+protected:
+	
+	
 protected:
 	// --- Ship State Related ---
 
@@ -94,15 +102,15 @@ protected:
 
 	//Desired force to be outputed by the engines in this tick
 	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Ship State|Thrust")
-	float GoalForce;
+	float GoalThrust;
 	
 	//The amount that the amount of force that the engines (an engine?) can ouptut more or less can change in one tick
 	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="Ship State|Thrust")
-	float ForceChangeStep;
+	float ThrustChangeStep;
 
 	//The amount of force the engines (an engine singular) should output each tick, currently
 	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Ship State|Thrust")
-	float CurrentEngineForce;
+	float CurrentEngineThrust;
 
 	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="Ship State|Boost",meta=(ClampMin="1"))
 	float MaxBoost = 100;

@@ -69,15 +69,15 @@ float UShipStateBase::GetGoalForwardsForcePerEngine(float NormalizedThrustInput)
 float UShipStateBase::GetRollAmount(float NormalizedRollInput) const
 {
 	if (NullDataAssetCheck()) return 0;
-	return ShipStateData->ThrottleRollCurve->GetFloatValue(NormalizedRollInput);
+	return ShipStateData->ThrottleRollAngleCurve->GetFloatValue(NormalizedRollInput);
 }
 
 FVector2D UShipStateBase::GetSteeringMultiplier(float NormalizedPitchInput, float NormalizedYawInput) const
 {
 	if (NullDataAssetCheck()) return FVector2D();
 	return FVector2D(
-		ShipStateData->ThrottleSteeringCurve->GetFloatValue(NormalizedPitchInput),
-		ShipStateData->ThrottleSteeringCurve->GetFloatValue(NormalizedYawInput)
+		ShipStateData->ThrottleAbsoluteValueSteeringAngleCurve->GetFloatValue(NormalizedPitchInput),
+		ShipStateData->ThrottleAbsoluteValueSteeringAngleCurve->GetFloatValue(NormalizedYawInput)
 		);
 }
 

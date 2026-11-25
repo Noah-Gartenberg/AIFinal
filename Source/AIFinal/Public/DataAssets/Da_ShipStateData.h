@@ -63,7 +63,7 @@ public:
 	
 	//The curve to calculate how steering changes as the throttle changes
 	UPROPERTY(EditAnywhere,BlueprintReadOnly)
-	UCurveFloat* ThrottleSteeringCurve;
+	UCurveFloat* ThrottleAbsoluteValueSteeringAngleCurve;
 
 	//the curve to calculate how speed changes as the throttle changes
 	UPROPERTY(EditAnywhere,BlueprintReadOnly)
@@ -71,7 +71,7 @@ public:
 
 	//the curve to determine how roll should change when the player uses abilities
 	UPROPERTY(EditAnywhere,BlueprintReadOnly)
-	UCurveFloat* ThrottleRollCurve;
+	UCurveFloat* ThrottleRollAngleCurve;
 
 	//the drag that should push back on the player's ship
 	UPROPERTY(EditAnywhere,BlueprintReadOnly)
