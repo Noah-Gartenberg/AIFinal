@@ -48,4 +48,9 @@ public:
 	// Returns true if the object should tick each frame during an interaction 
 	UFUNCTION()
 	virtual bool ShouldTickInteract() {return false;}
+
+	// when true, the interaction requires possessing the object and has its own controls --- this is a hacky way for me to ensure that for things like levers where the act of physically pulling them
+	// is something the player must do, the game knows to possess the object, and thereby it can immobilize the player which is what I really want --- for objects to be picked up and carried, they can be picked up and carried
+	UFUNCTION()
+	virtual bool ShouldPossessToInteract() {return false;}
 };
