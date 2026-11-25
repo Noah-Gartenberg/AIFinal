@@ -3,12 +3,12 @@
 
 #include "Objects/Ship/ShipDriftState.h"
 
-float UShipDriftState::CalculateCentripetalForce()
+FVector UShipDriftState::CalculateCentripetalForce()
 {
-	return 0;
+	return FVector();
 }
 
-float UShipDriftState::GetBackwardsDrag() const
+FVector UShipDriftState::GetBackwardsDrag()
 {
 	return Super::GetBackwardsDrag() + CalculateCentripetalForce();
 }

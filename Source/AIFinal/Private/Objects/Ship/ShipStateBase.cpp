@@ -5,48 +5,106 @@
 
 #include "DataAssets/Da_ShipStateData.h"
 
+UShipStateBase::UShipStateBase()
+{
+	ShipStateData = nullptr;
+}
+
 UShipStateBase::UShipStateBase(UDa_ShipStateData* ShipStateData)
 {
+	if (ShipStateData == nullptr) return;
 	this->ShipStateData = ShipStateData;
+}
+
+bool UShipStateBase::NullDataAssetCheck() const
+{
+	if (ShipStateData == nullptr)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("ShipStateData is null"));
+		return true;
+	}
+	return false;
+}
+
+void UShipStateBase::SetDataAsset(UDa_ShipStateData* NewAsset)
+{
+	if (NewAsset == nullptr)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("New Asset is null"));
+		return;
+	}
+	this->ShipStateData = NewAsset;
+}
+
+FName UShipStateBase::GetShipName() const
+{
+	if (NullDataAssetCheck()) return FName();
+	return ShipStateData->ShipStateName;
+}
+
+float UShipStateBase::GetBoostResourceChangePerTick() const
+{
+	if (NullDataAssetCheck()) return 0;
+	return ShipStateData->BoostResourceChangePerTick;
+}
+
+FName UShipStateBase::GetButtonPressStateTransition() const
+{
+	if (NullDataAssetCheck()) return FName("ERROR");
+	return ShipStateData->TransitionToStateOnButtonPress;
+}
+
+FName UShipStateBase::GetExpirationStateTransition() const
+{
+	if (NullDataAssetCheck()) return FName("ERROR");
+	return ShipStateData->TransitionToStateOnExpiration;
 }
 
 float UShipStateBase::GetGoalForwardsForcePerEngine(float NormalizedThrustInput) const
 {
+	if (NullDataAssetCheck()) return 0;
 	return ShipStateData->ThrottleSpeedCurve->GetFloatValue(NormalizedThrustInput);
 }
 
 float UShipStateBase::GetRollAmount(float NormalizedRollInput) const
 {
+	if (NullDataAssetCheck()) return 0;
 	return ShipStateData->ThrottleRollCurve->GetFloatValue(NormalizedRollInput);
 }
 
 FVector2D UShipStateBase::GetSteeringMultiplier(float NormalizedPitchInput, float NormalizedYawInput) const
 {
+	if (NullDataAssetCheck()) return FVector2D();
 	return FVector2D(
 		ShipStateData->ThrottleSteeringCurve->GetFloatValue(NormalizedPitchInput),
 		ShipStateData->ThrottleSteeringCurve->GetFloatValue(NormalizedYawInput)
 		);
 }
 
-float UShipStateBase::GetBackwardsDrag() const
+FVector UShipStateBase::GetBackwardsDrag()
 {
-	return ShipStateData->StateForwardsDrag;
+	//TODO
+	if (NullDataAssetCheck()) return FVector();
+	return FVector(ShipStateData->StateForwardsDrag,0,0);
 }
 
-float UShipStateBase::GetAngularDrag() const
+FVector UShipStateBase::GetAngularDrag() const
 {
-	return ShipStateData->StateAngularDrag;
+	//TODO
+	if (NullDataAssetCheck()) return FVector();
+	return FVector(ShipStateData->StateAngularDrag,0,0);
 }
 
 
-void UShipStateBase::OnStateEnter_Implementation(UPawnMovementComponent* MovementComponent, TArray<UActorComponent*> Engines)
+void UShipStateBase::OnStateEnter_Implementation(UPawnMovementComponent* MovementComponent, TArray<UActorComponent*>& Engines)
 {
 	//records the starting time of the given state so that way it can be checked in check for state expired
-	StartStateTimeInSeconds = UObject::GetWorld()->GetTimeSeconds();
+	StartStateTimeInSeconds = GetWorld()->GetTimeSeconds();
 }
 
 bool UShipStateBase::CheckForStateExpired_Implementation(float BoostRemaining)
 {
+	if (NullDataAssetCheck()) return true;
 	//default false ensures that if doesnt' care about boost or time, then it will not exit
 	bool ExpirationCalculation = false;
 		
@@ -63,7 +121,7 @@ bool UShipStateBase::CheckForStateExpired_Implementation(float BoostRemaining)
 	return ExpirationCalculation;
 }
 
-void UShipStateBase::OnStateExit_Implementation(UPawnMovementComponent* MovementComponent, TArray<UActorComponent*> Engines)
+void UShipStateBase::OnStateExit_Implementation(UPawnMovementComponent* MovementComponent, TArray<UActorComponent*>& Engines)
 {
 	StartStateTimeInSeconds = -1;
 }

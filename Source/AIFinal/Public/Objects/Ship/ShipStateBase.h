@@ -38,8 +38,13 @@ class AIFINAL_API UShipStateBase : public UObject
 {
 	GENERATED_BODY()
 public:
+	UShipStateBase();
 	//must set ShipStateData and the start state time
-	UShipStateBase(UDa_ShipStateData* ShipStateData);
+	explicit UShipStateBase(UDa_ShipStateData* ShipStateData);
+
+	//checks to see if the data asset is null and if so, throws an error? Emits a warning?
+	bool NullDataAssetCheck() const;
+
 protected:
 	
 	
@@ -53,17 +58,33 @@ protected:
 
 	// --- common methods ---
 public:
+	void SetDataAsset(UDa_ShipStateData* NewAsset);
+	
 	//Getters for data from data asset
 	
 	UFUNCTION(BlueprintCallable)
-	virtual FName GetShipName() const {return ShipStateData->ShipStateName;}
+	virtual FName GetShipName() const;
 
 	UFUNCTION(BlueprintCallable)
-	virtual float GetBoostResourceChangePerTick() const {return ShipStateData->BoostResourceChangePerTick;}
+	virtual float GetBoostResourceChangePerTick() const;
 	
 	UFUNCTION(BlueprintCallable)
 	virtual float GetMinThrottleAmount() const {return ShipStateData->MinThrottleAmount;}
 
+	UFUNCTION(BlueprintCallable)
+	virtual float GetMaxThrust() const {return ShipStateData->MaxForwardThrust;}
+
+	//Ostensibly 0
+	UFUNCTION(BlueprintCallable)
+	virtual float GetMinThrust() const {return 0;}
+
+	//get state to switch to on button press (ex: Normal-->Boost | Boost --> Drift)
+	UFUNCTION(BlueprintCallable)
+	virtual FName GetButtonPressStateTransition() const;
+
+	//get state to switch to on expiration (ex: Boost --> Normal | Drift --> Normal)
+	UFUNCTION(BlueprintCallable)
+	virtual FName GetExpirationStateTransition() const;
 	/**
 	 *
 	 * Returns amount of thrust to apply based on curve
@@ -98,14 +119,14 @@ public:
 	 * @return 
 	 */
 	UFUNCTION(BlueprintCallable)
-	virtual float GetBackwardsDrag() const;
+	virtual FVector GetBackwardsDrag();
 
 	/**
 	 * Returns the magnitude of angular drag (that's not the right word but I forgot and lack wifi
 	 * @return 
 	 */
 	UFUNCTION(BlueprintCallable)
-	virtual float GetAngularDrag() const;
+	virtual FVector GetAngularDrag() const;
 public:
 	
 	// --- functionality common that will need to be overridden
@@ -124,7 +145,7 @@ public:
 	 * @param Engines The engines for the actual ship in case anything needs to be set in them or checked in them
 	 */
 	UFUNCTION(BlueprintCallable,BlueprintNativeEvent)
-	void OnStateEnter(UPawnMovementComponent* MovementComponent, TArray<UActorComponent*> Engines);
+	void OnStateEnter(UPawnMovementComponent* MovementComponent, TArray<UActorComponent*>& Engines);
 
 	/**
 	 * The functionality to execute on transitioning out of the state
@@ -132,7 +153,7 @@ public:
 	 * @param Engines The engines for the actual ship in case anything needs to be set in them or checked in them
 	 */
 	UFUNCTION(BlueprintCallable,BlueprintNativeEvent)
-	void OnStateExit(UPawnMovementComponent* MovementComponent,TArray<UActorComponent*> Engines);
+	void OnStateExit(UPawnMovementComponent* MovementComponent, TArray<UActorComponent*>& Engines);
 
 	/**
 	 * This function registers a change in the throttle and responds to it

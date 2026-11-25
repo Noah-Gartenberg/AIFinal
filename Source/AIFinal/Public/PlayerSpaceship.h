@@ -17,6 +17,14 @@ class USpringArmComponent;
 class UCameraComponent;
 class UInputMappingContext;
 class UInputAction;
+
+enum EStateTransitionCause
+{
+	ProgramaticSetting,
+	StateExpired,
+	ButtonPress
+};
+
 /**
  * This class will represent the spaceship as it will exist eventually, but as the wrapper for all
  * the different features.
@@ -63,12 +71,16 @@ protected:
 	// --- Ship State Related ---
 
 	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Ship State|States")
-	UDataTable<FShipStateFactoryRow>* StateTypeDataTable;
+	UDataTable* StateTypeDataTable;
 	
 
 	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Ship State|Throttle")
 	float MaxThrottle;
 
+	//for setting throttle to ensure that a jump doesn't happen
+	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Ship State|Throttle")
+	float GoalThrottle;
+	
 	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Ship State|Throttle")
 	float CurrentThrottle;
 	
@@ -80,18 +92,74 @@ protected:
 	UPROPERTY(VisibleAnywhere,BlueprintSetter=SetPowerStatus,Category="Ship State|Activation")
 	EShipPowerStatus PowerActive = EShipPowerStatus::Activated;
 
+	//Desired force to be outputed by the engines in this tick
+	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Ship State|Thrust")
+	float GoalForce;
 	
+	//The amount that the amount of force that the engines (an engine?) can ouptut more or less can change in one tick
+	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="Ship State|Thrust")
+	float ForceChangeStep;
+
+	//The amount of force the engines (an engine singular) should output each tick, currently
+	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Ship State|Thrust")
+	float CurrentEngineForce;
+
+	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="Ship State|Boost",meta=(ClampMin="1"))
+	float MaxBoost = 100;
+
+	UPROPERTY(EditAnywhere,BlueprintSetter="SetBoost",Category="Ship State|Boost",meta=(ClampMin="0"))
+	float CurrentBoost = 100;
+
 public:
+	//preparing setter methods here so can add ui updating calls
+	
 	// --- Methods related to the ship state ---
 	UFUNCTION(BlueprintCallable)
 	void ActivatePower();
 
 	UFUNCTION(BlueprintCallable)
 	void DeactivatePower();
+	
 	// This is the setter for the method --- if the status is set, and is new, it should trigger the change
 	// by calling Deactivate or Activate functions
 	UFUNCTION(BlueprintCallable)
 	void SetPowerStatus(EShipPowerStatus newStatus);
+
+	//This method needs to set the throttle value, tell the current state about the change
+	// in case it matters, and set the throttle as the goal and have it step over input time
+	UFUNCTION(BlueprintCallable)
+	void SetThrottle(float NewThrottle);
+
+	UFUNCTION(BlueprintCallable)
+	void SetShipState(int NewShipStateIndex);
+
+	UFUNCTION(BlueprintCallable)
+	void TogglePower();
+
+	UFUNCTION(BlueprintCallable)
+	void SetBoost(float NewBoost);
+	
+	UFUNCTION(BlueprintCallable)
+	void AdjustBoost(float DeltaBoost);
+
+	//will set the current throttle immediately, but not the goal throttle
+	//will step back to goal throttle --- using this method for UI updates
+	UFUNCTION(BlueprintCallable)
+	void SetCurrentThrottleImmediate(float NewThrottle);
+
+	//will set the goal throttle and eventually because ii will step to it, also the current throttle
+	UFUNCTION(BlueprintCallable)
+	void SetGoalThrottle(float NewGoalThrottle);
+protected:
+	UFUNCTION()
+	void ThrustForceStep();
+	//This function will adjust the throttle automatically if something outside of the player sets the throttle 
+	UFUNCTION()
+	void ThrottleStep();
+private:
+	//finds index of next state in array
+	int FindNextStateIndex(EStateTransitionCause TransitionCause);
+	
 protected:
 	// --- input actions ---
 	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Input")
@@ -128,9 +196,9 @@ private:
 
 	void SteerInput(const FInputActionValue& Value);
 
+
 	//When the state change button (normal --> boost --> drift or drift --> boost) is pressed
 	void StateChangePressed();
-	void SetShipState(TSubclassOf<UShipStateBase> NewState);
 	
 	//void TryStartBoost();
 
@@ -140,34 +208,21 @@ private:
 
 	void TryReleaseLasers();
 
-	void TogglePower();
-
-	float GoalSpeed;
-	float SpeedChangeStep;
-
-	void StepSpeedChange();
-	
 protected:
 	// --- State Machine Functionality ---
 
 	
 	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Ship State")
 	UDataTable* ShipStateTable;
-	
-	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Ship State|State Machine")
-	UShipStateBase* CurrentState;
-	
-	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Ship State|State Machine")
-	UShipStateBase* NormalFlight;
-	
-	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Ship State|State Machine")
-	UShipBoostState* BoostState;
-	
-	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Ship State|State Machine")
-	UShipDriftState* DriftState;
 
+	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Ship State|State Machine")
+	TArray<UShipStateBase*> ShipStateList;
+	
+	//index of current state
+	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Ship State|State Machine")
+	int CurrentState;
+	
 	//instantiates all states for the ship states
-	//TODO: finish implementing
 	UFUNCTION(BlueprintCallable)
 	void SetUpStates();
 	

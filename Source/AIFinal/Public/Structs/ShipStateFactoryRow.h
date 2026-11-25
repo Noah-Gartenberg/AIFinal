@@ -24,7 +24,8 @@ public:
 	UPROPERTY(EditAnywhere,BlueprintReadOnly)
 	TObjectPtr<UDa_ShipStateData> ShipStateDataAsset;
 
-
+	FShipStateFactoryRow() : FShipStateFactoryRow(UShipStateBase::StaticClass(),nullptr){}
+	
 	FShipStateFactoryRow(const TSubclassOf<UShipStateBase> ShipStateClass, UDa_ShipStateData* ShipStateDataAsset) :
 		ShipStateClass(ShipStateClass), ShipStateDataAsset(ShipStateDataAsset) {}
 };

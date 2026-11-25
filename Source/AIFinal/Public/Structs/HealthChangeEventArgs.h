@@ -25,7 +25,6 @@ public:
 	FHealthChangeEventArgs(float MaxHealth, float CurrentHealth, float DamageTaken) :
 	MaxHealth(MaxHealth), CurrentHealth(CurrentHealth), HealthChangeAmt(DamageTaken){};
 	
-	UFUNCTION(BlueprintCallable)
 	float GetHealthAsPercent() const {return CurrentHealth/MaxHealth;}
 	
 };

@@ -47,11 +47,43 @@ void APlayerSpaceship::SetPowerStatus(EShipPowerStatus newStatus)
 		case EShipPowerStatus::Deactivated:
 			DeactivatePower();
 		break;
-	default:
-		UE_LOG(LogAIFinal,Warning,TEXT("ShipPowerCase %s has not yet been implemented in the switch case statement for power changing"),
-			*UEnum::GetValueAsString(newStatus));
+		default:
+			UE_LOG(LogAIFinal,Warning,TEXT("ShipPowerCase %s has not yet been implemented in the switch case statement for power changing"),
+				*UEnum::GetValueAsString(newStatus));
 		break;
 	}
+}
+
+void APlayerSpaceship::SetThrottle(float NewThrottle)
+{
+	//out of bounds check
+	if (NewThrottle > MaxThrottle)
+	{
+		UE_LOG(LogAIFinal,Warning,TEXT("Max throttle value is %f."),MaxThrottle);
+		NewThrottle = MaxThrottle;
+	}
+	else if (NewThrottle < 0)
+	{
+		UE_LOG(LogAIFinal,Warning,TEXT("Min throttle value is %f."),0.0f);
+		NewThrottle = 0;
+	}
+	
+	//Will not set current throttle as the throttle needs to appraoch the value
+	if (NewThrottle == CurrentThrottle && NewThrottle !=  GoalThrottle)
+	{
+		GoalThrottle = NewThrottle;
+	}
+	else if (NewThrottle == GoalThrottle)
+	{
+		UE_LOG(LogAIFinal,Warning,TEXT("Throttle set to %f already"),GoalThrottle);
+		return;
+	}
+	
+	if (CurrentState != -1 && ShipStateList[CurrentState]->GetMinThrottleAmount() > NewThrottle)
+	{
+		ShipStateList[CurrentState]->ThrottleInput(NewThrottle/MaxThrottle);
+	}
+
 }
 
 void APlayerSpaceship::ThrottleInput(const FInputActionValue& Value)
@@ -63,14 +95,14 @@ void APlayerSpaceship::ThrottleInput(const FInputActionValue& Value)
 
 	//update throttle in state
 	float NormalizedPercentage = ThrottlePercentage + 1;
-	CurrentState->ThrottleInput(NormalizedPercentage);
+	ShipStateList[CurrentState]->ThrottleInput(NormalizedPercentage);
 }
 
 void APlayerSpaceship::RollInput(const FInputActionValue& Value)
 {
 	float RollPercentage = Value.Get<float>();
 	float NormalizedPercentage = RollPercentage + 1;
-	float RollAmount = CurrentState->GetRollAmount(NormalizedPercentage);
+	float RollAmount = ShipStateList[CurrentState]->GetRollAmount(NormalizedPercentage);
 	//TODO ApplyTorque
 	//do I need a character movement
 }
@@ -81,30 +113,165 @@ void APlayerSpaceship::SteerInput(const FInputActionValue& Value)
 	FVector2D SteerPercent = Value.Get<FVector2D>();
 	FVector2D SteerNormalized = FVector2D(SteerPercent.X,SteerPercent.Y);
 
-	FVector2D Torque = CurrentState->GetSteeringMultiplier(SteerNormalized.X,SteerNormalized.Y);
+	FVector2D Torque = ShipStateList[CurrentState]->GetSteeringMultiplier(SteerNormalized.X,SteerNormalized.Y);
 	//TODO Apply Torque
 	//do I need characterMovement
 }
 
-void APlayerSpaceship::StateChangePressed()
+int APlayerSpaceship::FindNextStateIndex(EStateTransitionCause TransitionCause)
 {
-	//if current state is normal --> boost
-	// if state is boost --> drift
-	//if state is drift --> boost
-	//TODO: SetShipState();
+	int NextStateIndex = -1;
+	FName NextStateName = FName();
+
+	switch (TransitionCause)
+	{
+		case EStateTransitionCause::StateExpired:
+			NextStateName = ShipStateList[CurrentState]->GetButtonPressStateTransition();
+		break;
+		case EStateTransitionCause::ButtonPress:
+			NextStateName = ShipStateList[CurrentState]->GetExpirationStateTransition();
+		break;
+		default:
+		break;
+	}
+	
+	int index = 0;
+	bool FoundNextState = false;
+	while (!FoundNextState && index < ShipStateList.Num())
+	{
+		if (index != CurrentState && ShipStateList[index]->GetShipName() == NextStateName)
+		{
+			NextStateIndex = index;
+			FoundNextState = true;
+		}
+		index++;
+	}
+	return NextStateIndex;
 }
 
-void APlayerSpaceship::SetShipState(TSubclassOf<UShipStateBase> NewState)
+void APlayerSpaceship::StateChangePressed()
 {
-	//TODO: if a state expired --> do exit conditions
-	//TODO: if current state was nullptr, then don't
-	//TODO: do enter conditions of new state
-	//Check min throttle and set throttle and goal speed
+	int NextStateIndex = FindNextStateIndex(EStateTransitionCause::ButtonPress);
+
+	SetShipState(NextStateIndex);
+}
+
+void APlayerSpaceship::ChargeLasers()
+{
+	//TODO: Call in component
+}
+
+void APlayerSpaceship::TryReleaseLasers()
+{
+	//TODO: Call in component
+}
+
+void APlayerSpaceship::SetShipState(int NewShipStateIndex)
+{
+	TArray<UActorComponent*> Phoney = TArray<UActorComponent*>();
+	//if state isn't null, then do exit conditions
+	if (NewShipStateIndex < 0 || NewShipStateIndex >= ShipStateList.Num())
+	{
+		UE_LOG(LogAIFinal,Warning,TEXT("ShipState index out of range: %d/%d indices"),NewShipStateIndex,ShipStateList.Num());
+		return;
+	}
+
+	if (NewShipStateIndex == CurrentState)
+	{
+		UE_LOG(LogAIFinal,Warning,TEXT("ShipState is already %s"), *ShipStateList[CurrentState]->GetName());
+	}
+	
+	if (CurrentState != -1)
+	{
+		ShipStateList[CurrentState]->OnStateExit_Implementation(Movement,Phoney);
+	}
+
+	CurrentState = NewShipStateIndex;
+
+	//doing enter conditions
+	ShipStateList[CurrentState]->OnStateEnter_Implementation(Movement,Phoney);
+	
+	//Check min throttle and set throttle and then goal speed
+	if (CurrentThrottle < ShipStateList[CurrentState]->GetMinThrottleAmount())
+	{
+		SetThrottle(ShipStateList[CurrentState]->GetMinThrottleAmount());
+	}
 }
 
 void APlayerSpaceship::TogglePower()
 {
 	SetPowerStatus(PowerActive == EShipPowerStatus::Activated ? EShipPowerStatus::Deactivated : EShipPowerStatus::Activated);
+}
+
+void APlayerSpaceship::SetBoost(float NewBoost)
+{
+	if (NewBoost < 0 || NewBoost > MaxBoost)
+	{
+		UE_LOG(LogAIFinal,Warning,TEXT("Boost can not be below %d or higher than %f; you tried to set boost to %f"),0,MaxBoost,NewBoost);
+		return;
+	}
+
+	CurrentBoost = NewBoost;
+}
+
+void APlayerSpaceship::AdjustBoost(float DeltaBoost)
+{
+	CurrentBoost += DeltaBoost;
+	//clamp since this is just adjusting it
+	CurrentBoost = FMath::Clamp(CurrentBoost,0,MaxBoost);
+}
+
+void APlayerSpaceship::SetCurrentThrottleImmediate(float NewThrottle)
+{
+	if (NewThrottle < 0 || NewThrottle > MaxThrottle)
+	{
+		UE_LOG(LogAIFinal,Warning,TEXT("NewThrottle %f was more than MaxThrottle %f or less than MinThrottle of %f"),NewThrottle,MaxThrottle,0.0);
+		return;
+	}
+	CurrentThrottle = NewThrottle;
+}
+
+void APlayerSpaceship::SetGoalThrottle(float NewGoalThrottle)
+{
+	if (NewGoalThrottle < 0 || NewGoalThrottle > MaxThrottle)
+	{
+		UE_LOG(LogAIFinal,Warning,TEXT("NewGoalThrottle %f was more than MaxThrottle %f or less than MinThrottle of %f"),NewGoalThrottle,MaxThrottle,0.0f);
+		return;
+	}
+	GoalThrottle = NewGoalThrottle;
+}
+
+void APlayerSpaceship::ThrustForceStep()
+{
+	if (CurrentEngineForce == GoalForce)
+	{
+		return;
+	}
+
+	float ForceChangeDirection = FMath::Sign(GoalForce-CurrentEngineForce);
+
+	CurrentEngineForce += ForceChangeDirection * ForceChangeStep;
+
+	CurrentEngineForce = FMath::Clamp(CurrentEngineForce,ShipStateList[CurrentState]->GetMinThrust(),ShipStateList[CurrentState]->GetMaxThrust());
+}
+
+void APlayerSpaceship::ThrottleStep()
+{
+	if (CurrentState < 0)
+	{
+		UE_LOG(LogAIFinal,Warning,TEXT("Can not do throttle step with out a state"));
+		return;
+	}
+
+	//no need to step if current throttle is goal
+	if (CurrentThrottle == GoalThrottle)
+	{
+		return;
+	}
+	float Direction = FMath::Sign(GoalThrottle - CurrentThrottle);
+	float NewThrottle = CurrentThrottle + Direction * ThrottleChangeStep;
+	NewThrottle = FMath::Clamp(NewThrottle,0,MaxThrottle);
+	SetCurrentThrottleImmediate(NewThrottle);
 }
 
 void APlayerSpaceship::SetUpStates()
@@ -115,11 +282,20 @@ void APlayerSpaceship::SetUpStates()
 		return;
 	}
 
-	//TODO: Make it so I can get the class types from the data table for each data set --- object factory this sucker
-	TArray<FShipStateFactoryRow> States;
+	TArray<FShipStateFactoryRow*> States;
 	StateTypeDataTable->GetAllRows(FString(),States);
 
-	//how to fill
+	//Filling the list up to do away with the actual manual setting things
+	//TODO: Make Object factory
+	for (FShipStateFactoryRow* row : States)
+	{
+		TSubclassOf<UShipStateBase> RowClass = row->ShipStateClass;
+		TObjectPtr<UDa_ShipStateData> Data = row->ShipStateDataAsset;
+		//FName SubobjectFName, UClass* ReturnType, UClass* ClassToCreateByDefault, bool bIsRequired, bool bIsTransient
+		UShipStateBase* Obj = Cast<UShipStateBase>(CreateDefaultSubobject(FName(Data->ShipStateName),UShipStateBase::StaticClass(),RowClass,true,true));
+		Obj->SetDataAsset(Data);
+		ShipStateList.Add(Obj);
+	}
 }
 
 // Called when the game starts or when spawned
@@ -170,6 +346,7 @@ void APlayerSpaceship::AddMappings(ULocalPlayer* TheLocalPlayer)
 // Called every frame
 void APlayerSpaceship::Tick(float DeltaTime)
 {
+	//TODO
 	Super::Tick(DeltaTime);
 
 	//based on throttle,updates the goal forwards force percentage amounts
@@ -185,12 +362,32 @@ void APlayerSpaceship::Tick(float DeltaTime)
 	//applies forces but no torque
 	//ApplyForce();
 
-	//TODO: Check if state needs changing --- if so, change (boost to drift, drift to boost, drift to normal, boost to normal)
+	//early return if not powered
+	if (PowerActive == EShipPowerStatus::Deactivated)
+	{
+		return;
+	}
 	
-	//TODO: do throttle step
-	//TODO: do speed step to get closer to goal speed.
-	//TODO: Calculate forces and momentum and drag
-	//TODO: Add forwards force and drag forces
+	//handling ship state stuff
+	if (CurrentState >= 0)
+	{
+		if (ShipStateList[CurrentState]->CheckForStateExpired(CurrentBoost))
+		{
+			//sets ship state, and also handles any throttle changes
+			SetShipState(FindNextStateIndex(EStateTransitionCause::StateExpired));
+		}
+		AdjustBoost(ShipStateList[CurrentState]->GetBoostResourceChangePerTick());
+		ThrottleStep();
+		ThrustForceStep();
+		//TODO: Calculate forces and momentum
+		//ideally will be done by engines
+
+		//Getting drag
+		FVector LinearDrag = ShipStateList[CurrentState]->GetBackwardsDrag();
+		FVector AngularDrag = ShipStateList[CurrentState]->GetAngularDrag();
+		//TODO: Add forwards force and drag forces
+		
+	}
 }
 
 // Called to bind functionality to input

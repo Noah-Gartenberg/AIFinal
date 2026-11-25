@@ -15,11 +15,19 @@ class AIFINAL_API UDa_ShipStateData : public UDataAsset
 	GENERATED_BODY()
 
 public:
-
+	
 	//The name of the ship state
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	FName ShipStateName;
 
+	//State to transition to automatically on the switch state button press (ex: boost --> drift)
+	UPROPERTY(EditAnywhere,BlueprintReadOnly)
+	FName TransitionToStateOnButtonPress;
+
+	//State to transition to automatically when the state's time elapses (ex: boost --> normal)
+	UPROPERTY(EditAnywhere,BlueprintReadOnly)
+	FName TransitionToStateOnExpiration;
+	
 	//Amount of boost to reserve
 	//0 if doesn't matter
 	UPROPERTY(EditAnywhere,BlueprintReadOnly)

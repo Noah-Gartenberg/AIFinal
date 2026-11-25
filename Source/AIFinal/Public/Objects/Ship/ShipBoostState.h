@@ -19,14 +19,14 @@ UCLASS(Blueprintable,BlueprintType)
 class AIFINAL_API UShipBoostState : public UShipStateBase
 {
 	GENERATED_BODY()
-private:
+protected:
 	//This is the condition upon which boost should exit the state --- when the value is true --- because the user
 	//has gotten downward input on the throttle that's above the threshold
 	UPROPERTY(VisibleAnywhere)
 	bool CaughtDownInputOnThrottle = false;
 
 	//Anything above 1 will of course exit, so I should know that
-	UPROPERTY(EditAnywhere,BlueprintReadOnly,meta=(ClampMin="-1.0",ClampMax="1.0"))
+	UPROPERTY(EditAnywhere,meta=(ClampMin="-1.0",ClampMax="1.0"))
 	float ExitStateThrottleThreshold = -0.75;
 	
 public:
