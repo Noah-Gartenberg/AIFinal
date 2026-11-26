@@ -4,13 +4,12 @@
 
 #include "CoreMinimal.h"
 #include "Enums/ShipPowerStatus.h"
+#include "GameFramework/FloatingPawnMovement.h"
 #include "GameFramework/Pawn.h"
 #include "Interfaces/PawnHasIMC.h"
 #include "Structs/ShipStateFactoryRow.h"
 #include "PlayerSpaceship.generated.h"
 
-class UShipDriftState;
-class UShipBoostState;
 class UShipStateBase;
 struct FInputActionValue;
 class USpringArmComponent;
@@ -49,7 +48,7 @@ class AIFINAL_API APlayerSpaceship : public APawn, public IPawnHasIMC
 	GENERATED_BODY()
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly,Category="Components", meta = (AllowPrivateAccess = "true"))
-	UPawnMovementComponent* Movement;
+	UFloatingPawnMovement* Movement;
 
 	//for the sake of applying forces, this point exists
 	//UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Components",meta=(AllowPrivateAccess="true"))

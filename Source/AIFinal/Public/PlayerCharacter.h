@@ -40,7 +40,7 @@ class UAcJetpack;
 struct FInputActionValue;
 class UCameraComponent;
 class UInputAction;
-DECLARE_LOG_CATEGORY_EXTERN(FLogCategoryLogAIFinal, Log, All);
+//DECLARE_LOG_CATEGORY_EXTERN(FLogCategoryLogAIFinal, Log, All);
 
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FDamagedDelegate,float,LifePercent);

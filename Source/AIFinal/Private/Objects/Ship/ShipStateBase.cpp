@@ -2,7 +2,7 @@
 
 
 #include "Objects/Ship/ShipStateBase.h"
-
+#include "AIFinal.h"
 #include "DataAssets/Da_ShipStateData.h"
 
 UShipStateBase::UShipStateBase()
