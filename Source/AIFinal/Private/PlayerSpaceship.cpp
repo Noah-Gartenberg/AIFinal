@@ -59,10 +59,10 @@ void APlayerSpaceship::SetPowerStatus(EShipPowerStatus newStatus)
 void APlayerSpaceship::SetThrottle(float NewThrottle)
 {
 	//out of bounds check
-	if (NewThrottle > MaxThrottle)
+	if (NewThrottle > ShipDataAsset->MaxThrottle)
 	{
-		UE_LOG(LogAIFinal,Warning,TEXT("Max throttle value is %f."),MaxThrottle);
-		NewThrottle = MaxThrottle;
+		UE_LOG(LogAIFinal,Warning,TEXT("Max throttle value is %f."),ShipDataAsset->MaxThrottle);
+		NewThrottle = ShipDataAsset->MaxThrottle;
 	}
 	else if (NewThrottle < 0)
 	{
@@ -83,7 +83,7 @@ void APlayerSpaceship::SetThrottle(float NewThrottle)
 	
 	if (CurrentState != -1 && ShipStateList[CurrentState]->GetMinThrottleAmount() > NewThrottle)
 	{
-		ShipStateList[CurrentState]->ThrottleInput(NewThrottle/MaxThrottle);
+		ShipStateList[CurrentState]->ThrottleInput(NewThrottle/ShipDataAsset->MaxThrottle);
 	}
 
 }
@@ -92,8 +92,8 @@ void APlayerSpaceship::ThrottleInput(const FInputActionValue& Value)
 {
 	float ThrottlePercentage = Value.Get<float>();
 	//update throttle
-	CurrentThrottle += ThrottlePercentage * ThrottleChangeStep;
-	CurrentThrottle = FMath::Clamp(CurrentThrottle,0,MaxThrottle);
+	CurrentThrottle += ThrottlePercentage * ShipDataAsset->ThrottleChangeStep;
+	CurrentThrottle = FMath::Clamp(CurrentThrottle,0,ShipDataAsset->MaxThrottle);
 
 	//update throttle in state
 	float NormalizedPercentage = ThrottlePercentage + 1;
@@ -207,9 +207,9 @@ void APlayerSpaceship::TogglePower()
 
 void APlayerSpaceship::SetBoost(float NewBoost)
 {
-	if (NewBoost < 0 || NewBoost > MaxBoost)
+	if (NewBoost < 0 || NewBoost > ShipDataAsset->MaxBoost)
 	{
-		UE_LOG(LogAIFinal,Warning,TEXT("Boost can not be below %d or higher than %f; you tried to set boost to %f"),0,MaxBoost,NewBoost);
+		UE_LOG(LogAIFinal,Warning,TEXT("Boost can not be below %d or higher than %f; you tried to set boost to %f"),0,ShipDataAsset->MaxBoost,NewBoost);
 		return;
 	}
 
@@ -220,14 +220,14 @@ void APlayerSpaceship::AdjustBoost(float DeltaBoost)
 {
 	CurrentBoost += DeltaBoost;
 	//clamp since this is just adjusting it
-	CurrentBoost = FMath::Clamp(CurrentBoost,0,MaxBoost);
+	CurrentBoost = FMath::Clamp(CurrentBoost,0,ShipDataAsset->MaxBoost);
 }
 
 void APlayerSpaceship::SetCurrentThrottleImmediate(float NewThrottle)
 {
-	if (NewThrottle < 0 || NewThrottle > MaxThrottle)
+	if (NewThrottle < 0 || NewThrottle > ShipDataAsset->MaxThrottle)
 	{
-		UE_LOG(LogAIFinal,Warning,TEXT("NewThrottle %f was more than MaxThrottle %f or less than MinThrottle of %f"),NewThrottle,MaxThrottle,0.0);
+		UE_LOG(LogAIFinal,Warning,TEXT("NewThrottle %f was more than MaxThrottle %f or less than MinThrottle of %f"),NewThrottle,ShipDataAsset->MaxThrottle,0.0);
 		return;
 	}
 	CurrentThrottle = NewThrottle;
@@ -235,9 +235,9 @@ void APlayerSpaceship::SetCurrentThrottleImmediate(float NewThrottle)
 
 void APlayerSpaceship::SetGoalThrottle(float NewGoalThrottle)
 {
-	if (NewGoalThrottle < 0 || NewGoalThrottle > MaxThrottle)
+	if (NewGoalThrottle < 0 || NewGoalThrottle > ShipDataAsset->MaxThrottle)
 	{
-		UE_LOG(LogAIFinal,Warning,TEXT("NewGoalThrottle %f was more than MaxThrottle %f or less than MinThrottle of %f"),NewGoalThrottle,MaxThrottle,0.0f);
+		UE_LOG(LogAIFinal,Warning,TEXT("NewGoalThrottle %f was more than MaxThrottle %f or less than MinThrottle of %f"),NewGoalThrottle,ShipDataAsset->MaxThrottle,0.0f);
 		return;
 	}
 	GoalThrottle = NewGoalThrottle;
@@ -252,7 +252,7 @@ void APlayerSpaceship::ThrustForceStep()
 
 	float ForceChangeDirection = FMath::Sign(GoalThrust-CurrentEngineThrust);
 
-	CurrentEngineThrust += ForceChangeDirection * ThrustChangeStep;
+	CurrentEngineThrust += ForceChangeDirection * ShipDataAsset->ThrustChangeStep;
 
 	CurrentEngineThrust = FMath::Clamp(CurrentEngineThrust,ShipStateList[CurrentState]->GetMinThrust(),ShipStateList[CurrentState]->GetMaxThrust());
 }
@@ -271,21 +271,21 @@ void APlayerSpaceship::ThrottleStep()
 		return;
 	}
 	float Direction = FMath::Sign(GoalThrottle - CurrentThrottle);
-	float NewThrottle = CurrentThrottle + Direction * ThrottleChangeStep;
-	NewThrottle = FMath::Clamp(NewThrottle,0,MaxThrottle);
+	float NewThrottle = CurrentThrottle + Direction * ShipDataAsset->ThrottleChangeStep;
+	NewThrottle = FMath::Clamp(NewThrottle,0,ShipDataAsset->MaxThrottle);
 	SetCurrentThrottleImmediate(NewThrottle);
 }
 
 void APlayerSpaceship::SetUpStates()
 {
-	if (ShipStateTable == nullptr)
+	if (ShipDataAsset->StateTypeDataTable == nullptr)
 	{
 		UE_LOG(LogAIFinal,Warning,TEXT("Ship State table is not filled"));
 		return;
 	}
 
 	TArray<FShipStateFactoryRow*> States;
-	StateTypeDataTable->GetAllRows(FString(),States);
+	ShipDataAsset->StateTypeDataTable->GetAllRows(FString(),States);
 
 	//Filling the list up to do away with the actual manual setting things
 	//TODO: Make Object factory
@@ -339,12 +339,12 @@ void APlayerSpaceship::RemoveMappingContext(ULocalPlayer* TheLocalPlayer, UInput
 
 void APlayerSpaceship::RemoveMappings(ULocalPlayer* TheLocalPlayer)
 {
-	RemoveMappingContext(TheLocalPlayer,InputMapping);
+	RemoveMappingContext(TheLocalPlayer,ShipDataAsset->InputMapping);
 }
 
 void APlayerSpaceship::AddMappings(ULocalPlayer* TheLocalPlayer)
 {
-	AddMappingContext(TheLocalPlayer,InputMapping,0);
+	AddMappingContext(TheLocalPlayer,ShipDataAsset->InputMapping,0);
 }
 
 // uint32 APlayerSpaceship::BindInputAction(const UInputAction* InputAction, ETriggerEvent EventTrigger,
@@ -428,26 +428,26 @@ void APlayerSpaceship::SetupPlayerInputComponent(UInputComponent* PlayerInputCom
 	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent))
 	{
 		//float -- throttle
-		EnhancedInputComponent->BindAction(ThrottleAction,ETriggerEvent::Triggered,this,&APlayerSpaceship::ThrottleInput);
+		EnhancedInputComponent->BindAction(ShipDataAsset->ThrottleAction,ETriggerEvent::Triggered,this,&APlayerSpaceship::ThrottleInput);
 
 		//float -- roll
-		EnhancedInputComponent->BindAction(RollAction,ETriggerEvent::Triggered,this,&APlayerSpaceship::RollInput);
+		EnhancedInputComponent->BindAction(ShipDataAsset->RollAction,ETriggerEvent::Triggered,this,&APlayerSpaceship::RollInput);
 
 		//2d vector --- steering (x is pitch, y is yaw)
-		EnhancedInputComponent->BindAction(SteerAction,ETriggerEvent::Triggered,this,&APlayerSpaceship::SteerInput);
+		EnhancedInputComponent->BindAction(ShipDataAsset->SteerAction,ETriggerEvent::Triggered,this,&APlayerSpaceship::SteerInput);
 
 		//boolean boost action
-		EnhancedInputComponent->BindAction(BoostAction,ETriggerEvent::Started,this,&APlayerSpaceship::StateChangePressed);
+		EnhancedInputComponent->BindAction(ShipDataAsset->BoostAction,ETriggerEvent::Started,this,&APlayerSpaceship::StateChangePressed);
 
 		//boolean drift input
-		EnhancedInputComponent->BindAction(DriftAction,ETriggerEvent::Started,this, &APlayerSpaceship::StateChangePressed);
+		EnhancedInputComponent->BindAction(ShipDataAsset->DriftAction,ETriggerEvent::Started,this, &APlayerSpaceship::StateChangePressed);
 
 		//Charging lasers input --- boolean
-		EnhancedInputComponent->BindAction(LasersAction,ETriggerEvent::Started,this,&APlayerSpaceship::ChargeLasers);
-		EnhancedInputComponent->BindAction(LasersAction,ETriggerEvent::Canceled,this,&APlayerSpaceship::TryReleaseLasers);
+		EnhancedInputComponent->BindAction(ShipDataAsset->LasersAction,ETriggerEvent::Started,this,&APlayerSpaceship::ChargeLasers);
+		EnhancedInputComponent->BindAction(ShipDataAsset->LasersAction,ETriggerEvent::Canceled,this,&APlayerSpaceship::TryReleaseLasers);
 
 		//switching power --- toggle
-		EnhancedInputComponent->BindAction(PowerSwitchAction,ETriggerEvent::Triggered,this,&APlayerSpaceship::TogglePower);
+		EnhancedInputComponent->BindAction(ShipDataAsset->PowerSwitchAction,ETriggerEvent::Triggered,this,&APlayerSpaceship::TogglePower);
 		
 		
 	}

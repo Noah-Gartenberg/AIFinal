@@ -6,6 +6,7 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedPlayerInput.h"
 #include "HealthDelegates.h"
+#include "DataAssets/DaSpaceShipDataAsset.h"
 #include "Enums/ShipPowerStatus.h"
 #include "GameFramework/FloatingPawnMovement.h"
 #include "GameFramework/Pawn.h"
@@ -80,12 +81,8 @@ protected:
 protected:
 	// --- Ship State Related ---
 
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Ship State|States")
-	UDataTable* StateTypeDataTable;
-	
-
-	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Ship State|Throttle")
-	float MaxThrottle;
+	UPROPERTY(EditDefaultsOnly,Category="Ship State|Required")
+	UDaSpaceShipDataAsset* ShipDataAsset;
 
 	//for setting throttle to ensure that a jump doesn't happen
 	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Ship State|Throttle")
@@ -93,9 +90,6 @@ protected:
 	
 	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Ship State|Throttle")
 	float CurrentThrottle;
-	
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Ship State|Throttle")
-	float ThrottleChangeStep;
 	
 	//This variable will need to be renamed if it encompasses a case where power is active, and the
 	//ship is not in the player's control
@@ -106,17 +100,12 @@ protected:
 	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Ship State|Thrust")
 	float GoalThrust;
 	
-	//The amount that the amount of force that the engines (an engine?) can ouptut more or less can change in one tick
-	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="Ship State|Thrust")
-	float ThrustChangeStep;
+	
 
 	//The amount of force the engines (an engine singular) should output each tick, currently
 	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Ship State|Thrust")
 	float CurrentEngineThrust;
-
-	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="Ship State|Boost",meta=(ClampMin="1"))
-	float MaxBoost = 100;
-
+	
 	UPROPERTY(EditAnywhere,BlueprintSetter="SetBoost",Category="Ship State|Boost",meta=(ClampMin="0"))
 	float CurrentBoost = 100;
 
@@ -171,31 +160,7 @@ private:
 	int FindNextStateIndex(EStateTransitionCause TransitionCause);
 	
 protected:
-	// --- input actions ---
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Input")
-	TObjectPtr<UInputAction> ThrottleAction;
 	
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Input")
-	TObjectPtr<UInputAction> RollAction;
-
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Input")
-	TObjectPtr<UInputAction> SteerAction;
-	
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Input")
-	TObjectPtr<UInputAction> BoostAction;
-	
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Input")
-	TObjectPtr<UInputAction> DriftAction;
-
-	//hold down fire button, release to shoot
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Input")
-	TObjectPtr<UInputAction> LasersAction;
-
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Input")
-	TObjectPtr<UInputAction> PowerSwitchAction;
-	
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Input")
-	TObjectPtr<UInputMappingContext> InputMapping;
 	
 private:
 	// --- Functions to handle input ---
@@ -222,8 +187,8 @@ protected:
 	// --- State Machine Functionality ---
 
 	
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Ship State")
-	UDataTable* ShipStateTable;
+	// UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Ship State")
+	// UDataTable* ShipStateTable;
 
 	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Ship State|State Machine")
 	TArray<UShipStateBase*> ShipStateList;

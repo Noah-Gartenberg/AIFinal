@@ -130,6 +130,8 @@ void UAc_Predictive_Speed_Collision::TickComponent(float DeltaTime, ELevelTick T
 				/** TODO: Remove magic numbers time */ 100,10)
 				);
 
+			//TODO Now apply impulse force
+
 		}
 	}
 	

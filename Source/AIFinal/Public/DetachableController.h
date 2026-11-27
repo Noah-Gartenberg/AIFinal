@@ -51,7 +51,6 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category="Input|Input Actions")
 	TObjectPtr<UInputAction> ReturnToHumanControlAction;
-
 	
 	/** Base Character class to respawn when the possessed pawn is destroyed */
 	UPROPERTY(EditAnywhere, Category="Character")
