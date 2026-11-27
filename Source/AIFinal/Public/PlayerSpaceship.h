@@ -3,6 +3,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "EnhancedInputComponent.h"
+#include "EnhancedPlayerInput.h"
+#include "HealthDelegates.h"
 #include "Enums/ShipPowerStatus.h"
 #include "GameFramework/FloatingPawnMovement.h"
 #include "GameFramework/Pawn.h"
@@ -43,7 +46,7 @@ enum EStateTransitionCause
  * - Hull --- drops to zero health and game over --- but has shields
  */
 UCLASS(Abstract,Blueprintable,BlueprintType)
-class AIFINAL_API APlayerSpaceship : public APawn, public IPawnHasIMC
+class AIFINAL_API APlayerSpaceship : public APawn, public IPawnHasImc, public IHealthDelegates
 {
 	GENERATED_BODY()
 
@@ -248,6 +251,20 @@ public:
 	//exists so other class doesn't need to know the other class's input mapping contexts or priority
 	virtual void RemoveMappings(ULocalPlayer* TheLocalPlayer) override;
 	virtual void AddMappings(ULocalPlayer* TheLocalPlayer) override;
+	//virtual uint32 BindInputAction(const UInputAction* InputAction, ETriggerEvent EventTrigger,
+	//                               TScriptInterface<IControllerPawnInitializable>& Object, TDelegate<void(const FInputActionInstance&)>::TMethodPtr<
+	//                               IControllerPawnInitializable> BoundMethod) override;
+	virtual void UnbindInputAction(uint32 BindingIndex) override;
+
+	// --- Implementing IHealthDelegates ---
+protected:
+	UPROPERTY(BlueprintAssignable)
+	FOnHealthChanged OnHealthChanged;
+	UPROPERTY(BlueprintAssignable)
+	FOnKilled OnKilled;
+public:
+	virtual FOnHealthChanged& GetOnHealthChanged() override { return OnHealthChanged; }
+	virtual FOnKilled& GetOnKilled() override {return OnKilled;}
 	
 public:
 	// Called every frame

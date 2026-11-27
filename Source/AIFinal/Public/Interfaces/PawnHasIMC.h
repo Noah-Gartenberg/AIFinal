@@ -3,14 +3,17 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "DetachableController.h"
+#include "EnhancedInputComponent.h"
 #include "UObject/Interface.h"
 #include "PawnHasIMC.generated.h"
 
+class UInputAction;
 class UInputMappingContext;
 class UEnhancedInputLocalPlayerSubsystem;
 // This class does not need to be modified.
 UINTERFACE(BlueprintType,Blueprintable)
-class UPawnHasIMC : public UInterface
+class UPawnHasImc : public UInterface
 {
 	GENERATED_BODY()
 };
@@ -18,7 +21,7 @@ class UPawnHasIMC : public UInterface
 /**
  * This class provides methods for handling adding and removing IMCs
  */
-class AIFINAL_API IPawnHasIMC
+class AIFINAL_API IPawnHasImc
 {
 	GENERATED_BODY()
 
@@ -35,5 +38,13 @@ public:
 	//exists so other class doesn't need to know the other class's input mapping contexts or priority
 	virtual void RemoveMappings(ULocalPlayer* TheLocalPlayer) {return;}
 	virtual void AddMappings(ULocalPlayer* TheLocalPlayer) {return;}
+
+	//returns UINT32_MAX when invalid --- returns binding index
+	virtual uint32 BindInputAction(const UInputAction* InputAction, ETriggerEvent EventTrigger,
+	                               TScriptInterface<IControllerPawnInitializable>& Object, TDelegate<void(const FInputActionInstance&)>::TMethodPtr<
+	                               IControllerPawnInitializable> BoundMethod) {return UINT32_MAX;}
+
+	virtual void UnbindInputAction(uint32 BoundActionHandle) {return;}
+
 public:
 };

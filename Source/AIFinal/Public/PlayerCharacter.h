@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "AIFinal.h"
+#include "HealthDelegates.h"
 #include "GameFramework/Character.h"
 #include "Interfaces/PawnHasIMC.h"
 #include "PlayerCharacter.generated.h"
@@ -42,10 +43,8 @@ class UCameraComponent;
 class UInputAction;
 //DECLARE_LOG_CATEGORY_EXTERN(FLogCategoryLogAIFinal, Log, All);
 
-
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FDamagedDelegate,float,LifePercent);
 UCLASS(Abstract,BlueprintType,Blueprintable)
-class AIFINAL_API APlayerCharacter : public ACharacter, public IPawnHasIMC
+class AIFINAL_API APlayerCharacter : public ACharacter, public IPawnHasImc, public IHealthDelegates
 {
 	GENERATED_BODY()
 
@@ -141,6 +140,16 @@ public:
 	//for implementing interface
 	virtual void RemoveMappings(ULocalPlayer* TheLocalPlayer) override;
 	virtual void AddMappings(ULocalPlayer* TheLocalPlayer) override;
+
+	// --- Implementing IHealthDelegates ---
+protected:
+	UPROPERTY(BlueprintAssignable)
+	FOnHealthChanged OnHealthChanged;
+	UPROPERTY(BlueprintAssignable)
+	FOnKilled OnKilled;
+public:
+	virtual FOnHealthChanged& GetOnHealthChanged() override { return OnHealthChanged; }
+	virtual FOnKilled& GetOnKilled() override {return OnKilled;}
 	
 public:
 	// Called to bind functionality to input

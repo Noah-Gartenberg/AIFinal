@@ -2,50 +2,71 @@
 
 
 #include "AIFinal/Public/DetachableController.h"
-
-#include "AIFinal.h"
+#include "Structs/HealthChangeEventArgs.h"
 #include "EnhancedInputSubsystems.h"
-#include "Kismet/GameplayStatics.h"
+#include "HealthDelegates.h"
+#include "PawnHasIMC.h"
+
+void ADetachableController::AddMappingContext(const UInputMappingContext* MappingContext, const int Priority)
+{
+	if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
+	{
+		Subsystem->AddMappingContext(MappingContext,Priority);
+	}
+}
 
 void ADetachableController::BeginPlay()
 {
 	Super::BeginPlay();
-}
-
-void ADetachableController::SetupInputComponent()
-{
-	Super::SetupInputComponent();
-
-	//adding defualt IMC and telling pawn to do so too
-
 	
+	//adds mapping context of the default mapping as being lower priority (is priority zero higher in value or lower?) so that when the player presses a button as the ship or an interactable it will exit
+	AddMappingContext(DefaultMappingContext,10);
 }
 
-void ADetachableController::AddMappingContext(ULocalPlayer* TheLocalPlayer, UInputMappingContext* Context, int Priority)
+
+void ADetachableController::TrySubscribeToHealthMethods(APawn* InPawn)
 {
-	if (ErrorCheck(Context) || ErrorCheck(Priority))
+	if (!InPawn->Implements<UHealthDelegates>())
 	{
-		UE_LOG(LogAIFinal, Error, TEXT("ADetachableController::AddMappingContext --- either context was null/invalid, or priority of %d was bad"), Priority);
 		return;
 	}
-	
-	if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
+	TScriptInterface<IHealthDelegates> PawnDelegates = TScriptInterface<IHealthDelegates>(InPawn);
+	PawnDelegates.GetInterface()->GetOnHealthChanged().AddDynamic(this,&ADetachableController::OnPawnHealthChanged);
+	PawnDelegates.GetInterface()->GetOnKilled().AddDynamic(this,&ADetachableController::OnPawnDestroyed);
+}
+
+void ADetachableController::TryUnsubscribeFromHealthMethods(APawn* InPawn)
+{
+	if (!InPawn->Implements<UHealthDelegates>())
 	{
-		Subsystem->AddMappingContext(Context,Priority);
+		return;
+	}
+	TScriptInterface<IHealthDelegates> PawnDelegates = TScriptInterface<IHealthDelegates>(InPawn);
+	PawnDelegates.GetInterface()->GetOnHealthChanged().RemoveDynamic(this,&ADetachableController::OnPawnHealthChanged);
+	PawnDelegates.GetInterface()->GetOnKilled().RemoveDynamic(this,&ADetachableController::OnPawnDestroyed);
+}
+
+void ADetachableController::AddPawnsMappings(APawn* InPawn)
+{
+	if (InPawn->Implements<UPawnHasImc>())
+	{
+		// const TScriptInterface<IPawnHasImc> ThePawn = InPawn;
+		// ThePawn->AddMappings(GetLocalPlayer());
+		// TScriptInterface<IControllerPawnInitializable> Script;
+		// Script.SetInterface(Cast<IControllerPawnInitializable>(this));
+		//ReturnToHumanControlBindingIndex = ThePawn->BindInputAction(ReturnToHumanControlAction,ETriggerEvent::Triggered,Script,&IControllerPawnInitializable::ReturnToHumanControl);
+		Cast<UEnhancedInputComponent>(InPawn->InputComponent)->BindAction(ReturnToHumanControlAction,ETriggerEvent::Triggered,this,&ADetachableController::ReturnToHumanControl);
 	}
 }
 
-void ADetachableController::RemoveMappingContext(ULocalPlayer* TheLocalPlayer, UInputMappingContext* Context)
+void ADetachableController::RemovePawnsMappings(APawn* LostPawn) const
 {
-	if (ErrorCheck(Context))
+	if (LostPawn->Implements<IPawnHasImc::UClassType>())
 	{
-		UE_LOG(LogAIFinal, Error, TEXT("ADetachableController::AddMappingContext ---  context was null/invalid"));
-		return;
-	}
-	
-	if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(GetLocalPlayer()))
-	{
-		Subsystem->RemoveMappingContext(Context);
+		TScriptInterface<IPawnHasImc> ThePawn;
+		ThePawn.SetObject(LostPawn);
+		ThePawn->AddMappings(GetLocalPlayer());
+		ThePawn->UnbindInputAction(ReturnToHumanControlBindingIndex);
 	}
 }
 
@@ -53,66 +74,58 @@ void ADetachableController::OnPossess(APawn* InPawn)
 {
 	Super::OnPossess(InPawn);
 
-	// subscribe to the pawn's OnDestroyed delegate
-	InPawn->OnDestroyed.AddDynamic(this, &ADetachableController::OnPawnDestroyed);
+	//not all pawns will have health delegates
+	TrySubscribeToHealthMethods(InPawn);
 
-	// this is the player?
-	if (UGameplayStatics::GetPlayerPawn(GetWorld(),0) == InPawn)
-	{
-		// add the player tag
-		InPawn->Tags.Add(PlayerPawnTag);
-
-		//add pawn's IMC
-		if (InPawn->GetClass()->ImplementsInterface(UPawnHasIMC::StaticClass()))
-		{
-			Cast<IPawnHasIMC>(InPawn)->AddMappings(GetLocalPlayer());
-		}
-
-		//subscribe to the pawn's delegates
-		// ShooterCharacter->OnBulletCountUpdated.AddDynamic(this, &AShooterPlayerController::OnBulletCountUpdated);
-		// ShooterCharacter->OnDamaged.AddDynamic(this, &AShooterPlayerController::OnPawnDamaged);
-
-		//force update the life bar
-		//ShooterCharacter->OnDamaged.Broadcast(1.0f);
-	}
+	//add pawn's input mapping context
+	AddPawnsMappings(InPawn);
 }
+
 
 void ADetachableController::OnUnPossess()
 {
 	APawn* lostPawn = GetPawn();
 	// subscribe to the pawn's OnDestroyed delegate
-	lostPawn->OnDestroyed.RemoveDynamic(this, &ADetachableController::OnPawnDestroyed);
-
-	// this is the player?
-	if (lostPawn->Tags.Contains(PlayerPawnTag))
-	{
-		// add the player tag
-		lostPawn->Tags.Remove(PlayerPawnTag);
-
-		//add pawn's IMC
-		if (lostPawn->GetClass()->ImplementsInterface(UPawnHasIMC::StaticClass()))
-		{
-			Cast<IPawnHasIMC>(lostPawn)->RemoveMappings(GetLocalPlayer());
-		}
-
-		//unsubscribe from the pawn's delegates
-		// ShooterCharacter->OnBulletCountUpdated.AddDynamic(this, &AShooterPlayerController::OnBulletCountUpdated);
-		// ShooterCharacter->OnDamaged.AddDynamic(this, &AShooterPlayerController::OnPawnDamaged);
-
-		//force update the life bar
-		//ShooterCharacter->OnDamaged.Broadcast(1.0f);
-	}
+	TryUnsubscribeFromHealthMethods(lostPawn);
+	RemovePawnsMappings(lostPawn);
 	Super::OnUnPossess();
+	//if (UnpossessedPawn.IsBound())
+	//{
+	//	UnpossessedPawn.Broadcast(lostPawn);
+	//	
+	//}
 }
 
-void ADetachableController::OnPawnDestroyed(AActor* DestroyedActor)
+void ADetachableController::OnPawnDestroyed(AActor* Killed, AActor* Killer, FHealthChangeEventArgs Args)
+{
+	
+	
+	return;
+}
+
+void ADetachableController::OnPawnHealthChanged(AActor* Changed, AActor* Changer, FHealthChangeEventArgs Args)
 {
 	//TODO
 	return;
 }
 
-void ADetachableController::OnPawnDamaged(float LifePercent)
+void ADetachableController::ReturnToHumanControl(const FInputActionInstance& Value)
 {
 	//TODO
-	return;
+}
+
+void ADetachableController::OnVitalPawnDestroyed(bool RespawnShip, bool WasInsideShip,bool WasPilotingShip)
+{
+	GetWorld()->GetTimerManager().SetTimer(
+		PlayerDeathTimerHandle,
+		[this, &RespawnShip, &WasInsideShip, &WasPilotingShip]()
+		{
+			if (OnPlayerRespawnTriggered.IsBound())
+			{
+				OnPlayerRespawnTriggered.Broadcast(RespawnShip,WasInsideShip,WasPilotingShip);
+			}
+		},
+		DeathTimer,
+		false
+		);
 }

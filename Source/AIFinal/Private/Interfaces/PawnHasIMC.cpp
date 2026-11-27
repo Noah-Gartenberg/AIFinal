@@ -7,12 +7,12 @@
 #include "InputMappingContext.h"
 
 
-bool IPawnHasIMC::ErrorCheck(UInputMappingContext* Context)
+bool IPawnHasImc::ErrorCheck(UInputMappingContext* Context)
 {
 	return Context == nullptr || !Context->IsValidLowLevelFast();
 }
 
-bool IPawnHasIMC::ErrorCheck(int Priority)
+bool IPawnHasImc::ErrorCheck(int Priority)
 {
 	return Priority < 0;
 }

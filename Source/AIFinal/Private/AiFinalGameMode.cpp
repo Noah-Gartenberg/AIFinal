@@ -6,4 +6,5 @@
 AAiFinalGameMode::AAiFinalGameMode()
 {
 	// stub
+	PlayerControllerClass = ADetachableController::StaticClass();
 }

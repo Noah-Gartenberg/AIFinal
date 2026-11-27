@@ -4,10 +4,12 @@
 #include "PlayerSpaceship.h"
 
 #include "AIFinal.h"
+#include "DetachableController.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "GameFramework/PawnMovementComponent.h"
 #include "Objects/Ship/ShipStateBase.h"
+#include "ControllerPawnInitializable.h"
 #include "Structs/ShipStateFactoryRow.h"
 
 
@@ -302,6 +304,8 @@ void APlayerSpaceship::SetUpStates()
 void APlayerSpaceship::BeginPlay()
 {
 	Super::BeginPlay();
+
+	
 	
 }
 
@@ -342,6 +346,30 @@ void APlayerSpaceship::AddMappings(ULocalPlayer* TheLocalPlayer)
 {
 	AddMappingContext(TheLocalPlayer,InputMapping,0);
 }
+
+// uint32 APlayerSpaceship::BindInputAction(const UInputAction* InputAction, ETriggerEvent EventTrigger,
+// 								  TScriptInterface<IControllerPawnInitializable>& Object, TDelegate<void(const FInputActionInstance&)>::TMethodPtr<IControllerPawnInitializable> BoundMethod)
+// {
+// 	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(InputComponent))
+// 	{
+// 		return EnhancedInputComponent->BindAction(InputAction,ETriggerEvent::Triggered,Object.GetInterface(),BoundMethod).GetHandle();
+// 	}
+// 	return UINT32_MAX;
+// }
+
+void APlayerSpaceship::UnbindInputAction(const uint32 BindingIndex)
+{
+	//check to ensure it was valid
+	if (BindingIndex == -1)
+	{
+		return;
+	}
+	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(InputComponent))
+	{
+		EnhancedInputComponent->RemoveActionEventBinding(BindingIndex);
+	}
+}
+
 
 // Called every frame
 void APlayerSpaceship::Tick(float DeltaTime)

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "PawnHasIMC.h"
 #include "GameFramework/GameModeBase.h"
 #include "AiFinalGameMode.generated.h"
 
@@ -13,7 +14,7 @@ UCLASS()
 class AIFINAL_API AAiFinalGameMode : public AGameModeBase
 {
 	GENERATED_BODY()
-
+	
 public:
 	AAiFinalGameMode();
 };
