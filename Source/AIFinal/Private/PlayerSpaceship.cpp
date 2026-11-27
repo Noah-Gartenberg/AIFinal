@@ -19,7 +19,13 @@ APlayerSpaceship::APlayerSpaceship()
 	// Set this pawn to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 
+	Engines = TArray<UActorComponent*>();
+	
 	Movement = CreateDefaultSubobject<UFloatingPawnMovement>("ShipMovement");
+	PhysicsAppliedMeshComp = CreateDefaultSubobject<UStaticMeshComponent>("PhysicsAppliedMesh");
+	SetRootComponent(PhysicsAppliedMeshComp);
+
+	
 }
 
 
@@ -105,8 +111,10 @@ void APlayerSpaceship::RollInput(const FInputActionValue& Value)
 	float RollPercentage = Value.Get<float>();
 	float NormalizedPercentage = RollPercentage + 1;
 	float RollAmount = ShipStateList[CurrentState]->GetRollAmount(NormalizedPercentage);
-	//TODO ApplyTorque
-	//do I need a character movement
+	//Apply torque --- axis of rotation should be forward vector
+	FVector RollTorque = RollAmount * GetActorForwardVector();
+
+	PhysicsAppliedMeshComp->AddTorqueInDegrees(RollTorque,NAME_None,true);
 }
 
 void APlayerSpaceship::SteerInput(const FInputActionValue& Value)
@@ -116,7 +124,13 @@ void APlayerSpaceship::SteerInput(const FInputActionValue& Value)
 	FVector2D SteerNormalized = FVector2D(SteerPercent.X,SteerPercent.Y);
 
 	FVector2D Torque = ShipStateList[CurrentState]->GetSteeringMultiplier(SteerNormalized.X,SteerNormalized.Y);
-	//TODO Apply Torque
+	//right vector is theoretically the axis of rotation... right?
+	FVector UpDownTorque = Torque.X * GetActorRightVector();
+	//Up vector for yaw....?
+	FVector LeftRightTorque = Torque.Y * GetActorUpVector();
+	
+	PhysicsAppliedMeshComp->AddTorqueInDegrees(UpDownTorque,NAME_None,true);
+	PhysicsAppliedMeshComp->AddTorqueInDegrees(LeftRightTorque,NAME_None,true);
 	//do I need characterMovement
 }
 
@@ -170,7 +184,6 @@ void APlayerSpaceship::TryReleaseLasers()
 
 void APlayerSpaceship::SetShipState(int NewShipStateIndex)
 {
-	TArray<UActorComponent*> Phoney = TArray<UActorComponent*>();
 	//if state isn't null, then do exit conditions
 	if (NewShipStateIndex < 0 || NewShipStateIndex >= ShipStateList.Num())
 	{
@@ -185,13 +198,13 @@ void APlayerSpaceship::SetShipState(int NewShipStateIndex)
 	
 	if (CurrentState != -1)
 	{
-		ShipStateList[CurrentState]->OnStateExit_Implementation(Movement,Phoney);
+		ShipStateList[CurrentState]->OnStateExit_Implementation(Movement,Engines);
 	}
 
 	CurrentState = NewShipStateIndex;
 
 	//doing enter conditions
-	ShipStateList[CurrentState]->OnStateEnter_Implementation(Movement,Phoney);
+	ShipStateList[CurrentState]->OnStateEnter_Implementation(Movement,Engines);
 	
 	//Check min throttle and set throttle and then goal speed
 	if (CurrentThrottle < ShipStateList[CurrentState]->GetMinThrottleAmount())
@@ -255,6 +268,7 @@ void APlayerSpaceship::ThrustForceStep()
 	CurrentEngineThrust += ForceChangeDirection * ShipDataAsset->ThrustChangeStep;
 
 	CurrentEngineThrust = FMath::Clamp(CurrentEngineThrust,ShipStateList[CurrentState]->GetMinThrust(),ShipStateList[CurrentState]->GetMaxThrust());
+
 }
 
 void APlayerSpaceship::ThrottleStep()
@@ -305,8 +319,9 @@ void APlayerSpaceship::BeginPlay()
 {
 	Super::BeginPlay();
 
-	
-	
+	SetUpStates();
+
+	Engines = K2_GetComponentsByClass(TSubclassOf<UAcEngine>());
 }
 
 void APlayerSpaceship::AddMappingContext(ULocalPlayer* TheLocalPlayer, UInputMappingContext* Context, int Priority)
@@ -374,7 +389,6 @@ void APlayerSpaceship::UnbindInputAction(const uint32 BindingIndex)
 // Called every frame
 void APlayerSpaceship::Tick(float DeltaTime)
 {
-	//TODO
 	Super::Tick(DeltaTime);
 
 	//based on throttle,updates the goal forwards force percentage amounts
@@ -407,16 +421,23 @@ void APlayerSpaceship::Tick(float DeltaTime)
 		AdjustBoost(ShipStateList[CurrentState]->GetBoostResourceChangePerTick());
 		ThrottleStep();
 		ThrustForceStep();
-		//TODO: Calculate forces and momentum
-		//ideally will be done by engines
 
+		
+		//update engines
+		for (UActorComponent* Engine : Engines)
+		{
+			Cast<UAcEngine>(Engine)->ThrustAdjusted(CurrentEngineThrust);
+		}
+		
 		//Getting drag
 		FVector LinearDrag = ShipStateList[CurrentState]->GetBackwardsDrag();
-		FVector AngularDrag = ShipStateList[CurrentState]->GetAngularDrag();
-
-				
-		//TODO: Add forwards force and drag forces
+		//FVector AngularDrag = ShipStateList[CurrentState]->GetAngularDrag();
 		
+		PhysicsAppliedMeshComp->AddForce(LinearDrag * GetActorForwardVector() * -1);
+		for (UActorComponent* Engine : Engines)
+		{
+			Cast<UAcEngine>(Engine)->ApplyForce(PhysicsAppliedMeshComp);
+		}
 	}
 }
 

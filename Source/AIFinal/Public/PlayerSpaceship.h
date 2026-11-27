@@ -3,9 +3,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "EnhancedInputComponent.h"
 #include "EnhancedPlayerInput.h"
 #include "HealthDelegates.h"
+#include "Components/ShipComponents/AcEngine.h"
 #include "DataAssets/DaSpaceShipDataAsset.h"
 #include "Enums/ShipPowerStatus.h"
 #include "GameFramework/FloatingPawnMovement.h"
@@ -51,6 +51,10 @@ class AIFINAL_API APlayerSpaceship : public APawn, public IPawnHasImc, public IH
 {
 	GENERATED_BODY()
 
+	//This is the most basic mesh part for the ship
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly,Category="Components", meta = (AllowPrivateAccess = "true"))
+	UStaticMeshComponent* PhysicsAppliedMeshComp;
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly,Category="Components", meta = (AllowPrivateAccess = "true"))
 	UFloatingPawnMovement* Movement;
 
@@ -70,7 +74,10 @@ class AIFINAL_API APlayerSpaceship : public APawn, public IPawnHasImc, public IH
 	////fast moving spring arm
 	//UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Components",meta = (AllowPrivateAccess="true"))
 	//USpringArmComponent* SpringArm;
-
+private:
+	//array of engine component references
+	UPROPERTY()
+	TArray<UActorComponent*> Engines;
 public:
 	// Sets default values for this pawn's properties
 	APlayerSpaceship();
