@@ -83,7 +83,7 @@ protected:
 	void OnPawnHealthChanged(AActor* Changed, AActor* Changer, FHealthChangeEventArgs Args);
 	//this function will automatically unbind the player from whatever they're doing --- when called --- and return the player to human form
 	UFUNCTION()
-	void ReturnToHumanControl(const FInputActionInstance& Value);
+	virtual void ReturnToHumanControl(const FInputActionInstance& Value) override;
 
 
 	void TrySubscribeToHealthMethods(APawn* InPawn);

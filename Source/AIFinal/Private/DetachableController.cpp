@@ -20,7 +20,7 @@ void ADetachableController::BeginPlay()
 	Super::BeginPlay();
 	
 	//adds mapping context of the default mapping as being lower priority (is priority zero higher in value or lower?) so that when the player presses a button as the ship or an interactable it will exit
-	AddMappingContext(DefaultMappingContext,10);
+	AddMappingContext(DefaultMappingContext,0);
 }
 
 
@@ -50,8 +50,9 @@ void ADetachableController::AddPawnsMappings(APawn* InPawn)
 {
 	if (InPawn->Implements<UPawnHasImc>())
 	{
-		// const TScriptInterface<IPawnHasImc> ThePawn = InPawn;
-		// ThePawn->AddMappings(GetLocalPlayer());
+		
+		const TScriptInterface<IPawnHasImc> ThePawn = InPawn;
+		ThePawn->AddMappings(GetLocalPlayer());
 		// TScriptInterface<IControllerPawnInitializable> Script;
 		// Script.SetInterface(Cast<IControllerPawnInitializable>(this));
 		//ReturnToHumanControlBindingIndex = ThePawn->BindInputAction(ReturnToHumanControlAction,ETriggerEvent::Triggered,Script,&IControllerPawnInitializable::ReturnToHumanControl);
@@ -63,8 +64,7 @@ void ADetachableController::RemovePawnsMappings(APawn* LostPawn) const
 {
 	if (LostPawn->Implements<IPawnHasImc::UClassType>())
 	{
-		TScriptInterface<IPawnHasImc> ThePawn;
-		ThePawn.SetObject(LostPawn);
+		TScriptInterface<IPawnHasImc> ThePawn = LostPawn;
 		ThePawn->RemoveMappings(GetLocalPlayer());
 		ThePawn->UnbindInputAction(ReturnToHumanControlBindingIndex);
 	}
