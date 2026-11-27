@@ -19,7 +19,7 @@ public:
 	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="States")
 	UDataTable* StateTypeDataTable;
 
-	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Throttle")
+	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="Throttle")
 	float MaxThrottle;
 
 	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Throttle")

@@ -65,7 +65,7 @@ void ADetachableController::RemovePawnsMappings(APawn* LostPawn) const
 	{
 		TScriptInterface<IPawnHasImc> ThePawn;
 		ThePawn.SetObject(LostPawn);
-		ThePawn->AddMappings(GetLocalPlayer());
+		ThePawn->RemoveMappings(GetLocalPlayer());
 		ThePawn->UnbindInputAction(ReturnToHumanControlBindingIndex);
 	}
 }
