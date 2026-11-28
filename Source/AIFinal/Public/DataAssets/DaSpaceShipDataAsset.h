@@ -7,8 +7,10 @@
 #include "Engine/DataAsset.h"
 #include "DaSpaceShipDataAsset.generated.h"
 
+class UCurveVector;
 /**
- * This data asset will contain data I'll need frequently that shows up in the spaceship
+ * This data asset will contain data I'll need frequently that shows up in the spaceship, that affects how the spaceship functions
+ * in a way that is agnostic of flight mode
  */
 UCLASS(BlueprintType)
 class AIFINAL_API UDaSpaceShipDataAsset : public UDataAsset
@@ -57,5 +59,22 @@ public:
 	
 	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Input")
 	TObjectPtr<UInputMappingContext> InputMapping;
-	
+
+	/**
+	 * Curve Converts a normalized float value (0-1) into speed
+	 */
+	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Control")
+	TObjectPtr<UCurveFloat> ThrottleToSpeed;
+
+	/**
+	 * Curve Converts a normalized float value (-1-1) into steering capability
+	 */
+	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Control")
+	TObjectPtr<UCurveFloat> SpeedToSteeringInRadians;
+
+	/**
+	 * A coefficient to multiply by the calculated drag of the base ship state class
+	 */
+	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Drag")
+	float DragCoefficient;
 };

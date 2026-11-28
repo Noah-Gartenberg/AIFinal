@@ -49,31 +49,34 @@ public:
 	UPROPERTY(EditAnywhere,BlueprintReadOnly)
 	float MaxForwardThrust;
 
+	//The maximum forward forces the player can apply
+	//unsure if pawn movement component will handle this
 	UPROPERTY(EditAnywhere,BlueprintReadOnly)
-	float StateForwardsDrag;
+	float MinForwardThrust = 0;
 
 	UPROPERTY(EditAnywhere,BlueprintReadOnly)
-	float StateAngularDrag;
+	float StateForwardsDragApproximation;
 
 	//The minimum amount of throttle that the state can have
 	//the throttle will be grown to that if it is below it
 	//if the throttle is above it, nothing will happen
 	UPROPERTY(EditAnywhere,BlueprintReadOnly)
 	float MinThrottleAmount = 0;
-	
-	//The curve to calculate how steering changes as the throttle changes
-	UPROPERTY(EditAnywhere,BlueprintReadOnly)
-	UCurveFloat* ThrottleAbsoluteValueSteeringAngleCurve;
 
-	//the curve to calculate how speed changes as the throttle changes
+
+	/**
+	 * This curve should store the ways (y axis) that pitch (x), roll (y), and yaw (z) steering changes
+	 * as speed increases (x axis). The values in the curve should range depending on how fast the ship is able to turn,
+	 * with the highest values being the fastest that the ship is able to turn. Everything should be normalized, including output
+	 * So that the steering curve actually controls the steering angle [-1-1][-1-1]
+	 */
+	UPROPERTY(EditAnywhere,BlueprintReadOnly)
+	UCurveFloat* SpeedSteeringCurve;
+
+	/**
+	 * This curve should store the normalized value of the speed corresponding to the max and min speed values of the state
+	 * from zero to 1 on the y axis [0-1][0-1]
+	 */
 	UPROPERTY(EditAnywhere,BlueprintReadOnly)
 	UCurveFloat* ThrottleSpeedCurve;
-
-	//the curve to determine how roll should change when the player uses abilities
-	UPROPERTY(EditAnywhere,BlueprintReadOnly)
-	UCurveFloat* ThrottleRollAngleCurve;
-
-	//the drag that should push back on the player's ship
-	UPROPERTY(EditAnywhere,BlueprintReadOnly)
-	UCurveFloat* ThrottleBackwardsDragCurve;
 };

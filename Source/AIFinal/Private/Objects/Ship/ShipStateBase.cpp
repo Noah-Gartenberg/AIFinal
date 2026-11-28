@@ -60,43 +60,55 @@ FName UShipStateBase::GetExpirationStateTransition() const
 	return ShipStateData->TransitionToStateOnExpiration;
 }
 
-float UShipStateBase::GetGoalForwardsForcePerEngine(float NormalizedThrustInput) const
+float UShipStateBase::GetNormalizedThrustForThrottle(float CurrentThrottle) const
 {
 	if (NullDataAssetCheck()) return 0;
-	return ShipStateData->ThrottleSpeedCurve->GetFloatValue(NormalizedThrustInput);
+
+	return ShipStateData->ThrottleSpeedCurve->GetFloatValue(CurrentThrottle);
 }
 
-float UShipStateBase::GetRollAmount(float NormalizedRollInput) const
+FVector UShipStateBase::GetNormalizedSteeringAngle(float PitchInput,float RollInput, float YawInput) const
 {
-	if (NullDataAssetCheck()) return 0;
-	return ShipStateData->ThrottleRollAngleCurve->GetFloatValue(NormalizedRollInput);
-}
+	if (NullDataAssetCheck()) return FVector();
 
-FVector2D UShipStateBase::GetSteeringMultiplier(float NormalizedPitchInput, float NormalizedYawInput) const
-{
-	if (NullDataAssetCheck()) return FVector2D();
-	return FVector2D(
-		ShipStateData->ThrottleAbsoluteValueSteeringAngleCurve->GetFloatValue(NormalizedPitchInput),
-		ShipStateData->ThrottleAbsoluteValueSteeringAngleCurve->GetFloatValue(NormalizedYawInput)
+	return FVector(
+		GetNormalizedPitchAngle(PitchInput),
+		GetNormalizedRollAngle(RollInput),
+		GetNormalizedYawAngle(YawInput)
 		);
 }
 
-FVector UShipStateBase::GetBackwardsDrag()
+float UShipStateBase::GetNormalizedRollAngle(float RollInput) const
 {
-	//TODO
-	if (NullDataAssetCheck()) return FVector();
-	return FVector(ShipStateData->StateForwardsDrag,0,0);
+	if (NullDataAssetCheck()) return 0;
+	return ShipStateData->SpeedSteeringCurve->GetFloatValue(RollInput);
 }
 
-FVector UShipStateBase::GetAngularDrag() const
+float UShipStateBase::GetNormalizedPitchAngle(float PitchInput) const
 {
-	//TODO
-	if (NullDataAssetCheck()) return FVector();
-	return FVector(ShipStateData->StateAngularDrag,0,0);
+	if (NullDataAssetCheck()) return 0;
+	return ShipStateData->SpeedSteeringCurve->GetFloatValue(PitchInput);
 }
 
+float UShipStateBase::GetNormalizedYawAngle(float YawInput) const
+{
+	if (NullDataAssetCheck()) return 0;
+	return ShipStateData->SpeedSteeringCurve->GetFloatValue(YawInput);
+}
 
-void UShipStateBase::OnStateEnter_Implementation(UPawnMovementComponent* MovementComponent, TArray<UActorComponent*>& Engines)
+FVector UShipStateBase::GetDrag(UStaticMeshComponent* PhysicsComponent, float DragCoefficient, FVector TurningAngleRadians)
+{
+	if (NullDataAssetCheck()) return FVector();
+	FVector Velocity = PhysicsComponent->GetOwner()->GetVelocity();
+	float Coefficient = ShipStateData->StateForwardsDragApproximation * DragCoefficient;
+	float X = FMath::Sign(Velocity.X) * Coefficient;
+	float Y = FMath::Sign(Velocity.Y) * Coefficient;
+	float Z = FMath::Sign(Velocity.Z) * Coefficient;
+	//invert direction of 
+	return FVector(X, Y, Z);
+}
+
+void UShipStateBase::OnStateEnter_Implementation(UPawnMovementComponent* MovementComponent)
 {
 	//records the starting time of the given state so that way it can be checked in check for state expired
 	StartStateTimeInSeconds = GetWorld()->GetTimeSeconds();
@@ -121,7 +133,7 @@ bool UShipStateBase::CheckForStateExpired_Implementation(float BoostRemaining)
 	return ExpirationCalculation;
 }
 
-void UShipStateBase::OnStateExit_Implementation(UPawnMovementComponent* MovementComponent, TArray<UActorComponent*>& Engines)
+void UShipStateBase::OnStateExit_Implementation(UPawnMovementComponent* MovementComponent)
 {
 	StartStateTimeInSeconds = -1;
 }

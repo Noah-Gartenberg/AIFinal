@@ -76,7 +76,7 @@ public:
 
 	//Ostensibly 0
 	UFUNCTION(BlueprintCallable)
-	virtual float GetMinThrust() const {return 0;}
+	virtual float GetMinThrust() const {return ShipStateData->MinForwardThrust;}
 
 	//get state to switch to on button press (ex: Normal-->Boost | Boost --> Drift)
 	UFUNCTION(BlueprintCallable)
@@ -85,33 +85,58 @@ public:
 	//get state to switch to on expiration (ex: Boost --> Normal | Drift --> Normal)
 	UFUNCTION(BlueprintCallable)
 	virtual FName GetExpirationStateTransition() const;
-	/**
-	 *
-	 * Returns amount of thrust to apply based on curve
-	 * @param NormalizedThrustInput normalized to 0-2, where [0-1) is actually [-1-0) and (1-2) is actually (0-1]
-	 * @return
-	 * 
-	 * TODO: Decide if this is per engine or all engines total.
-	 */
-	UFUNCTION(BlueprintCallable)
-	virtual float GetGoalForwardsForcePerEngine(float NormalizedThrustInput) const;
 
 	/**
-	 * Returns amount of roll to apply based on curve
-	 * @param NormalizedRollInput normalized to 0-2, where [0-1) is actually [-1-0) and (1-2) is actually (0-1]
+	 * Returns the normalized corresponding thrust in this state for the inputted normalized current throttle value
+	 * Normalized meaning between 0 & 1, but really, it can go past 1, so long as the value inputted is prepared for
+	 * and assumed to be relative to the range of standard values
+	 * @param CurrentThrottle 
 	 * @return 
 	 */
 	UFUNCTION(BlueprintCallable)
-	virtual float GetRollAmount(float NormalizedRollInput) const;
+	virtual float GetNormalizedThrustForThrottle(float CurrentThrottle) const;
 
 	/**
-	 * Returns amount of roll to apply based on curve
-	 * @param NormalizedPitchInput normalized to 0-2, where [0-1) is actually [-1-0) and (1-2) is actually (0-1]
-	 * @param NormalizedYawInput normalized to 0-2, where [0-1) is actually [-1-0) and (1-2) is actually (0-1]
-	 * @return FVector2D, where x is the pitch and the y is yaw
+	 * Returns the normalized corresponding steering angles in this state for the inputted normalized current input values
+	 * Normalized meaning between 0 & 1, but really, it can go past 1, so long as the value inputted is prepared for
+	 * and assumed to be relative to the range of standard values
+	 * @param PitchInput
+	 * @param RollInput
+	 * @param YawInput
+	 * @return 
 	 */
 	UFUNCTION(BlueprintCallable)
-	virtual FVector2D GetSteeringMultiplier(float NormalizedPitchInput, float NormalizedYawInput) const;
+	virtual FVector GetNormalizedSteeringAngle(float PitchInput, float RollInput, float YawInput) const;
+
+	/**
+	 * Returns the normalized corresponding steering angle in this state for the inputted normalized current input values
+	 * Normalized meaning between 0 & 1, but really, it can go past 1, so long as the value inputted is prepared for
+	 * and assumed to be relative to the range of standard values
+	 * @param RollInput 
+	 * @return 
+	 */
+	UFUNCTION(BlueprintCallable)
+	float GetNormalizedRollAngle(float RollInput) const;
+
+	/**
+	 * Returns the normalized corresponding steering angle in this state for the inputted normalized current input values
+	 * Normalized meaning between 0 & 1, but really, it can go past 1, so long as the value inputted is prepared for
+	 * and assumed to be relative to the range of standard values
+	 * @param PitchInput 
+	 * @return 
+	 */
+	UFUNCTION(BlueprintCallable)
+	float GetNormalizedPitchAngle(float PitchInput) const;
+
+	/**
+	 * Returns the normalized corresponding steering angle in this state for the inputted normalized current input values
+	 * Normalized meaning between 0 & 1, but really, it can go past 1, so long as the value inputted is prepared for
+	 * and assumed to be relative to the range of standard values
+	 * @param YawInput 
+	 * @return 
+	 */
+	UFUNCTION(BlueprintCallable)
+	float GetNormalizedYawAngle(float YawInput) const;
 
 
 	/**
@@ -119,14 +144,8 @@ public:
 	 * @return 
 	 */
 	UFUNCTION(BlueprintCallable)
-	virtual FVector GetBackwardsDrag();
+	virtual FVector GetDrag(UStaticMeshComponent* PhysicsComponent, float DragCoefficient, FVector TurningAngleRadians);
 
-	/**
-	 * Returns the magnitude of angular drag (that's not the right word but I forgot and lack wifi
-	 * @return 
-	 */
-	UFUNCTION(BlueprintCallable)
-	virtual FVector GetAngularDrag() const;
 public:
 	
 	// --- functionality common that will need to be overridden
@@ -142,18 +161,16 @@ public:
 	/**
 	 * The functionality to execute on transitioning into the state
 	 * @param MovementComponent The movement component from the Ship
-	 * @param Engines The engines for the actual ship in case anything needs to be set in them or checked in them
 	 */
 	UFUNCTION(BlueprintCallable,BlueprintNativeEvent)
-	void OnStateEnter(UPawnMovementComponent* MovementComponent, TArray<UActorComponent*>& Engines);
+	void OnStateEnter(UPawnMovementComponent* MovementComponent);
 
 	/**
 	 * The functionality to execute on transitioning out of the state
 	 * @param MovementComponent The movement component from the Ship
-	 * @param Engines The engines for the actual ship in case anything needs to be set in them or checked in them
 	 */
 	UFUNCTION(BlueprintCallable,BlueprintNativeEvent)
-	void OnStateExit(UPawnMovementComponent* MovementComponent, TArray<UActorComponent*>& Engines);
+	void OnStateExit(UPawnMovementComponent* MovementComponent);
 
 	/**
 	 * This function registers a change in the throttle and responds to it

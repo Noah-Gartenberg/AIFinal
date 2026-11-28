@@ -57,32 +57,21 @@ class AIFINAL_API APlayerSpaceship : public APawn, public IPawnHasImc, public IH
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly,Category="Components", meta = (AllowPrivateAccess = "true"))
 	UFloatingPawnMovement* Movement;
-
-	//for the sake of applying forces, this point exists
-	//UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Components",meta=(AllowPrivateAccess="true"))
-	//USceneComponent* PropulsionForceApplicationPosition;
-	//--- commented out so can add in blueprint versions ----
-	
-	//checking for collision, and applying damage
-	//UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Components",meta = (AllowPrivateAccess="true"))
-	//UActorComponent* FastMovementCollision;
-
-	//fast moving camera
-	//UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Components",meta = (AllowPrivateAccess="true"))
-	//UCameraComponent* Camera;
-	//
-	////fast moving spring arm
-	//UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Components",meta = (AllowPrivateAccess="true"))
-	//USpringArmComponent* SpringArm;
 private:
 	//array of engine component references
 	UPROPERTY()
 	TArray<UActorComponent*> Engines;
+
+	//tracks current steering angle inputted ---- if not actively being inputted, value is FVector::Zero because
+	// this is not a tracker of global angle
+	UPROPERTY()
+	FVector CurrentSteeringInputAngle;
 public:
 	// Sets default values for this pawn's properties
 	APlayerSpaceship();
 
 protected:
+	// --- Ship Control ---
 	
 	
 protected:

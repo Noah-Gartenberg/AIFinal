@@ -18,14 +18,23 @@
  * UACInteractioonChecker --> Raycast --> Hit! --> "Hey, hit actor, was this component of yours interactable?"
  * -- "hmm let me check with my interaction map (maps components to specific interactions [all components have to be UPrimitives that inherit from Interaction]" -- "yes!"
  * -- "Oh it's glowing now, so I can interact with it. and there's text above it that says what its interaction is."
- * -- "Okay! Here's my information. Do the interaction"
+ * -- "Okay! Here's my information. Do the interaction(s)" --- can have a list of interactions, and each interaction can require more or fewer things
  * -- "Doing the interaction"
- *
+ * -- 
  *	Core interactions will include:
  *	-- Possession
  *	-- Add to inventory
  *	-- Use (single/quick thing happens that executes functionality not directly tied to the player)
  *	-- Remove item from inventory and then (but don't if doesn't have item)...
+ *
+ *
+ *	Each Interaction component can also be enabled and disabled too
+ *
+ * Therefore, each interaction method call requires as inputs: 
+ * - Reference to Interactor
+ * - Reference to Interactor's inventory component if applicable (reference to interactor would provide)
+ * - Reference to the component being interacted with
+ * 
  *
  *	Abilities are not interactions --- but they also take from the inventory, so the inventory should probably have methods in place for this stuff
  *

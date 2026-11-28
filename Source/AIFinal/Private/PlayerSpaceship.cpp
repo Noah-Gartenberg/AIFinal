@@ -96,42 +96,49 @@ void APlayerSpaceship::SetThrottle(float NewThrottle)
 
 void APlayerSpaceship::ThrottleInput(const FInputActionValue& Value)
 {
-	float ThrottlePercentage = Value.Get<float>();
+	float ThrottleInput = Value.Get<float>();
 	//update throttle
-	CurrentThrottle += ThrottlePercentage * ShipDataAsset->ThrottleChangeStep;
+	CurrentThrottle += ThrottleInput * ShipDataAsset->ThrottleChangeStep;
 	CurrentThrottle = FMath::Clamp(CurrentThrottle,0,ShipDataAsset->MaxThrottle);
 
 	//update throttle in state
-	float NormalizedPercentage = ThrottlePercentage + 1;
-	ShipStateList[CurrentState]->ThrottleInput(NormalizedPercentage);
+	ShipStateList[CurrentState]->ThrottleInput(ThrottleInput);
 }
 
 void APlayerSpaceship::RollInput(const FInputActionValue& Value)
 {
-	float RollPercentage = Value.Get<float>();
-	float NormalizedPercentage = RollPercentage + 1;
-	float RollAmount = ShipStateList[CurrentState]->GetRollAmount(NormalizedPercentage);
+	float RollInput = Value.Get<float>();
+	float RollNormalized = ShipStateList[CurrentState]->GetNormalizedRollAngle(RollInput);
+	CurrentSteeringInputAngle.Y = ShipDataAsset->SpeedToSteeringInRadians->GetFloatValue(RollNormalized);
 	//Apply torque --- axis of rotation should be forward vector
-	FVector RollTorque = RollAmount * GetActorForwardVector();
+	FVector RollTorque = CurrentSteeringInputAngle.Y * GetActorForwardVector();
 
-	PhysicsAppliedMeshComp->AddTorqueInDegrees(RollTorque,NAME_None,true);
+	PhysicsAppliedMeshComp->AddTorqueInRadians(RollTorque,NAME_None,false);
 }
 
 void APlayerSpaceship::SteerInput(const FInputActionValue& Value)
 {
 	//x is pitch, y is yaw
-	FVector2D SteerPercent = Value.Get<FVector2D>();
-	FVector2D SteerNormalized = FVector2D(SteerPercent.X,SteerPercent.Y);
+	FVector2D SteerInput = Value.Get<FVector2D>();
+	FVector2D SteerNormalized = FVector2D(
+		ShipStateList[CurrentState]->GetNormalizedPitchAngle(SteerInput.X),
+		ShipStateList[CurrentState]->GetNormalizedYawAngle(SteerInput.Y)
+		);
 
-	FVector2D Torque = ShipStateList[CurrentState]->GetSteeringMultiplier(SteerNormalized.X,SteerNormalized.Y);
+	FVector Torque = FVector(
+	ShipDataAsset->SpeedToSteeringInRadians->GetFloatValue(SteerNormalized.X),
+	0,
+	ShipDataAsset->SpeedToSteeringInRadians->GetFloatValue(SteerNormalized.Y)
+		);
 	//right vector is theoretically the axis of rotation... right?
 	FVector UpDownTorque = Torque.X * GetActorRightVector();
+	CurrentSteeringInputAngle.X = Torque.X;
 	//Up vector for yaw....?
-	FVector LeftRightTorque = Torque.Y * GetActorUpVector();
+	FVector LeftRightTorque = Torque.Z * GetActorUpVector();
+	CurrentSteeringInputAngle.Z = Torque.Z;
 	
 	PhysicsAppliedMeshComp->AddTorqueInDegrees(UpDownTorque,NAME_None,true);
 	PhysicsAppliedMeshComp->AddTorqueInDegrees(LeftRightTorque,NAME_None,true);
-	//do I need characterMovement
 }
 
 int APlayerSpaceship::FindNextStateIndex(EStateTransitionCause TransitionCause)
@@ -198,13 +205,13 @@ void APlayerSpaceship::SetShipState(int NewShipStateIndex)
 	
 	if (CurrentState != -1)
 	{
-		ShipStateList[CurrentState]->OnStateExit_Implementation(Movement,Engines);
+		ShipStateList[CurrentState]->OnStateExit_Implementation(Movement);
 	}
 
 	CurrentState = NewShipStateIndex;
 
 	//doing enter conditions
-	ShipStateList[CurrentState]->OnStateEnter_Implementation(Movement,Engines);
+	ShipStateList[CurrentState]->OnStateEnter_Implementation(Movement);
 	
 	//Check min throttle and set throttle and then goal speed
 	if (CurrentThrottle < ShipStateList[CurrentState]->GetMinThrottleAmount())
@@ -362,16 +369,6 @@ void APlayerSpaceship::AddMappings(ULocalPlayer* TheLocalPlayer)
 	AddMappingContext(TheLocalPlayer,ShipDataAsset->InputMapping,0);
 }
 
-// uint32 APlayerSpaceship::BindInputAction(const UInputAction* InputAction, ETriggerEvent EventTrigger,
-// 								  TScriptInterface<IControllerPawnInitializable>& Object, TDelegate<void(const FInputActionInstance&)>::TMethodPtr<IControllerPawnInitializable> BoundMethod)
-// {
-// 	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(InputComponent))
-// 	{
-// 		return EnhancedInputComponent->BindAction(InputAction,ETriggerEvent::Triggered,Object.GetInterface(),BoundMethod).GetHandle();
-// 	}
-// 	return UINT32_MAX;
-// }
-
 void APlayerSpaceship::UnbindInputAction(const uint32 BindingIndex)
 {
 	//check to ensure it was valid
@@ -413,27 +410,34 @@ void APlayerSpaceship::Tick(float DeltaTime)
 	//handling ship state stuff
 	if (CurrentState >= 0)
 	{
+		//next state check
 		if (ShipStateList[CurrentState]->CheckForStateExpired(CurrentBoost))
 		{
 			//sets ship state, and also handles any throttle changes
 			SetShipState(FindNextStateIndex(EStateTransitionCause::StateExpired));
 		}
+
+		//adjust boost
 		AdjustBoost(ShipStateList[CurrentState]->GetBoostResourceChangePerTick());
+
+		//update throttle
 		ThrottleStep();
+
+		//update thrust force
 		ThrustForceStep();
 
 		
-		//update engines
+		//update engines' thrust values
 		for (UActorComponent* Engine : Engines)
 		{
 			Cast<UAcEngine>(Engine)->ThrustAdjusted(CurrentEngineThrust);
 		}
 		
-		//Getting drag
-		FVector LinearDrag = ShipStateList[CurrentState]->GetBackwardsDrag();
-		//FVector AngularDrag = ShipStateList[CurrentState]->GetAngularDrag();
-		
-		PhysicsAppliedMeshComp->AddForce(LinearDrag * GetActorForwardVector() * -1);
+		//get drag & apply it
+		FVector LinearDrag = ShipStateList[CurrentState]->GetDrag(PhysicsAppliedMeshComp, ShipDataAsset->DragCoefficient, CurrentSteeringInputAngle);
+		PhysicsAppliedMeshComp->AddForce(LinearDrag);
+
+		//apply forwards force motion
 		for (UActorComponent* Engine : Engines)
 		{
 			Cast<UAcEngine>(Engine)->ApplyForce(PhysicsAppliedMeshComp);

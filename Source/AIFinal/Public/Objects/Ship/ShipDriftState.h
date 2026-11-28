@@ -16,8 +16,7 @@ class AIFINAL_API UShipDriftState : public UShipStateBase
 {
 	GENERATED_BODY()
 protected:
-	//TODO: Implement
-	FVector CalculateCentripetalForce();
+	FVector CalculateCentripetalForce(UStaticMeshComponent* PhysicsComponent, FVector TurningAngleRadians);
 public:
-	virtual FVector GetBackwardsDrag() override;
+	virtual FVector GetDrag(UStaticMeshComponent* PhysicsComponent, float DragCoefficient, FVector TurningAngleRadians) override;
 };
