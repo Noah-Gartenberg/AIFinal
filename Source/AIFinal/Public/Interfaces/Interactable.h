@@ -21,6 +21,8 @@ class UInteractable : public UInterface
  *
  * This class provides a common foundation of method calls for the objects a player can interact with
  * Not all objects can be interacted with at once, and not all have the same allow conditions
+ *
+ * This should be implemented by the Actor classes, and the component that houses the interactions, not the components that can actually be interacted with
  */
 class AIFINAL_API IInteractable
 {
@@ -32,18 +34,18 @@ class AIFINAL_API IInteractable
 public:
 	// Executes any functionality when the player begins interacting with the object
 	UFUNCTION()
-	virtual void StartInteract(ADetachableController* Control) {return;}
+	virtual void StartInteract(AController* Controller, APawn* ControlledPawn) {return;}
 	// Optional function call --- executes a call each tick mid-interaction
 	UFUNCTION()
-	virtual void InteractTick(ADetachableController* Control, float deltaTime) {return;}
+	virtual void InteractTick(AController* Controller, float deltaTime) {return;}
 
 	// Executes any functionality when the player begins interacting with the object
 	UFUNCTION()
-	virtual void EndInteract(ADetachableController* Control) {return;}
+	virtual void EndInteract(AController* Controller) {return;}
 
 	// Returns true if the player can interact with the object or false otherwise
 	UFUNCTION()
-	virtual bool CanInteract() {return false;}
+	virtual bool CanInteract(AController* Controller, APawn* ControlledPawn) {return false;}
 
 	// Returns true if the object should tick each frame during an interaction 
 	UFUNCTION()

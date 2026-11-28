@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
-#include "Interaction.generated.h"
+#include "AcInteractor.generated.h"
 
 /**
  * This class will provide the basic functionality to allow the player to interact with things
@@ -15,7 +15,7 @@
  * This way, interaction and interactable capabilities can be tied to component(s), without sacrificing the capability to have interactable components on actors
  *
  * So basically,
- * UACInteractioonChecker --> Raycast --> Hit! --> "Hey, hit actor, was this component of yours interactable?"
+ * UAcInteractor --> Raycast --> Hit! --> "Hey, hit actor, was this component of yours interactable?"
  * -- "hmm let me check with my interaction map (maps components to specific interactions [all components have to be UPrimitives that inherit from Interaction]" -- "yes!"
  * -- "Oh it's glowing now, so I can interact with it. and there's text above it that says what its interaction is."
  * -- "Okay! Here's my information. Do the interaction(s)" --- can have a list of interactions, and each interaction can require more or fewer things
@@ -41,13 +41,13 @@
  * There will need to be a corresponding ability/component on interactable objects to respond to such method calls 
  */
 UCLASS(Blueprintable,ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
-class AIFINAL_API UAcInteractionChecker : public UActorComponent
+class AIFINAL_API UAcInteractor : public UActorComponent
 {
 	GENERATED_BODY()
 
 public:
 	// Sets default values for this component's properties
-	UAcInteractionChecker();
+	UAcInteractor();
 
 protected:
 	// Called when the game starts
