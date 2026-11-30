@@ -17,7 +17,8 @@ public class AIFinal : ModuleRules
 			"EnhancedInput", 
 			"AIModule",
 			"StateTreeModule"/*,
-			"GameplayStateTreeModule"*/
+			"GameplayStateTreeModule"*/,
+			"Niagara"
 		});
 		
 		PublicIncludePaths.AddRange(new string[]

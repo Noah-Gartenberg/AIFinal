@@ -179,16 +179,6 @@ void APlayerSpaceship::StateChangePressed()
 	SetShipState(NextStateIndex);
 }
 
-void APlayerSpaceship::ChargeLasers()
-{
-	//TODO: Call in component
-}
-
-void APlayerSpaceship::TryReleaseLasers()
-{
-	//TODO: Call in component
-}
-
 void APlayerSpaceship::SetShipState(int NewShipStateIndex)
 {
 	//if state isn't null, then do exit conditions

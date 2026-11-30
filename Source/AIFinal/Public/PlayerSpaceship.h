@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "EnhancedPlayerInput.h"
 #include "HealthDelegates.h"
+#include "Interactable.h"
 #include "Components/ShipComponents/AcEngine.h"
 #include "DataAssets/DaSpaceShipDataAsset.h"
 #include "Enums/ShipPowerStatus.h"
@@ -47,7 +48,7 @@ enum EStateTransitionCause
  * - Hull --- drops to zero health and game over --- but has shields
  */
 UCLASS(Abstract,Blueprintable,BlueprintType)
-class AIFINAL_API APlayerSpaceship : public APawn, public IPawnHasImc, public IHealthDelegates
+class AIFINAL_API APlayerSpaceship : public APawn, public IPawnHasImc, public IHealthDelegates, public IInteractable
 {
 	GENERATED_BODY()
 
@@ -174,9 +175,11 @@ private:
 	//void TryStartBoost();
 
 	//void TryStartDrift();
-	
+protected:
+	UFUNCTION(BlueprintCallable,BlueprintImplementableEvent)
 	void ChargeLasers();
 
+	UFUNCTION(BlueprintCallable, BlueprintImplementableEvent)
 	void TryReleaseLasers();
 
 protected:
