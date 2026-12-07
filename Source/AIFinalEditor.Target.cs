@@ -16,6 +16,6 @@ public class AIFinalEditorTarget : TargetRules
 
 	private void RegisterModulesCreatedByRider()
 	{
-		ExtraModuleNames.AddRange(new string[] { "EnemyAI" });
+		ExtraModuleNames.AddRange(new string[] { "EnemyAI", "GeneticAlgorithm" });
 	}
 }
