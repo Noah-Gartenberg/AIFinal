@@ -3,7 +3,7 @@
 
 #include "Structs/Attribute.h"
 
-#include "EnemyAI.h"
+#include "GeneticAlgorithm.h"
 
 bool FAttribute::ValidateLowerInclusiveValue(double NewLowerInclusiveValue) const
 {
@@ -25,7 +25,7 @@ FAttribute::FAttribute(FGuid NewGuid, FText NewName, ENumericValueType NewType, 
 	LowerInclusiveValue = NewLowerInclusiveValue;
 	if (!ValidateUpperInclusiveValue(NewUpperInclusiveValue))
 	{
-		UE_LOG(LogEnemyAiFinal,Error,TEXT("Upper inclusive value needs to be more than the lower inclusive value; setting upper inclusive value to be lower inlcusive value"));
+		UE_LOG(LogGeneticAlgorithm,Error,TEXT("Upper inclusive value needs to be more than the lower inclusive value; setting upper inclusive value to be lower inlcusive value"));
 		NewUpperInclusiveValue = LowerInclusiveValue;
 	}
 	UpperInclusiveValue = NewUpperInclusiveValue;

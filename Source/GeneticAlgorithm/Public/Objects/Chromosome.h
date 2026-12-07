@@ -13,7 +13,7 @@ struct FAttribute;
  * It will also expose methods for evaluating attributes and for mutating and for peeling off a set amount
  */
 UCLASS(Blueprintable,BlueprintType)
-class ENEMYAI_API UChromosome : public UObject
+class GENETICALGORITHM_API UChromosome : public UObject
 {
 	GENERATED_BODY()
 

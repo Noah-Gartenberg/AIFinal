@@ -3,7 +3,7 @@
 
 #include "Objects/Chromosome.h"
 
-#include "EnemyAI.h"
+#include "GeneticAlgorithm.h"
 #include "Structs/Attribute.h"
 
 //removed to maintain proper separation of data
@@ -45,7 +45,7 @@ void UChromosome::ModifyAttribute(FAttribute& InAttribute)
 {
 	if (!ContainsAttributeLazy(InAttribute))
 	{
-		UE_LOG(LogEnemyAiFinal,Warning,TEXT("The attribute %s with guid %s did not already exist in the chromosome list"),
+		UE_LOG(LogGeneticAlgorithm,Warning,TEXT("The attribute %s with guid %s did not already exist in the chromosome list"),
 			*InAttribute.GetName().ToString(),*InAttribute.GetGuid().ToString());
 		return;
 	}
@@ -102,7 +102,7 @@ double UChromosome::GetAttributeValue(FAttribute& Attribute) const
 	//if attribute doesn't exist, return as such
 	if (!ContainsAttributeLazy(Attribute))
 	{
-		UE_LOG(LogEnemyAiFinal, Warning, TEXT("Set does not contain attribute with GUID %s, named here %s"),
+		UE_LOG(LogGeneticAlgorithm, Warning, TEXT("Set does not contain attribute with GUID %s, named here %s"),
 		       *Attribute.GetGuid().ToString(), *Attribute.GetName().ToString());
 		return 0;
 	}
@@ -203,7 +203,7 @@ double UChromosome::GetAttributeValue(const FGuid& AttributeGuid) const
 	//if attribute doesn't exist, return as such
 	if (!ContainsAttributeLazy(AttributeGuid))
 	{
-		UE_LOG(LogEnemyAiFinal, Warning, TEXT("Set does not contain attribute with GUID %s"),
+		UE_LOG(LogGeneticAlgorithm, Warning, TEXT("Set does not contain attribute with GUID %s"),
 			   *AttributeGuid.ToString());
 		return 0;
 	}

@@ -13,7 +13,7 @@ struct FAttribute;
  * Stores references to all chromosomes, conducts evolution, and redistributing the chromosomes
  */
 UCLASS(Blueprintable,BlueprintType)
-class ENEMYAI_API UEvolutionSubsystem : public UGameInstanceSubsystem
+class GENETICALGORITHM_API UEvolutionSubsystem : public UGameInstanceSubsystem
 {
 	GENERATED_BODY()
 protected:
