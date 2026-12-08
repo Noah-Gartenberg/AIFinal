@@ -67,7 +67,14 @@ void UChromosome::ModifyOrAddAttributeAtIndex(FAttribute& InAttribute, int index
 	if (!ContainsAttributeLazy(InAttribute))
 	{
 		//add at index
-		AttributeList.Insert(InAttribute,index);
+		if (index >= AttributeList.Num())
+		{
+			AttributeList.Emplace(InAttribute);
+		}
+		else
+		{
+			AttributeList.Insert(InAttribute,index);
+		}
 		return;
 	}
 

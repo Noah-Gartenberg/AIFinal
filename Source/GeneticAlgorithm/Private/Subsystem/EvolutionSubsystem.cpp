@@ -75,7 +75,7 @@ void UEvolutionSubsystem::Crossover(TArray<UChromosome*>& Chromosomes,TArray<int
 	
 	//crossover formula: select a random even assortment of chromosomes, and select and do crossover
 	int CrossoverIterations = Chromosomes.Num() % 2 == 0 ? Chromosomes.Num() : Chromosomes.Num() - 1;
-	for (int i = 0; i < CrossoverIterations; i++)
+	for (int i = 0; i < CrossoverIterations-1  ; i++)
 	{
 		
 		//if the index that it replaces is more than the successive one, start from index 0 and move forward; else, start at index n and move to index
