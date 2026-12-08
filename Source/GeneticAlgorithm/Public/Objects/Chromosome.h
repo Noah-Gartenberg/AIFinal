@@ -16,14 +16,14 @@ UCLASS(Blueprintable,BlueprintType)
 class GENETICALGORITHM_API UChromosome : public UObject
 {
 	GENERATED_BODY()
-
+public: //For display purposes
 	/**
 	 * Disallow duplicate attributes
 	 * Stores list of attributes per a chromosome
 	 * If a specific attribute can not be found, then use its default value from the table
 	 * and if that can't be found, use zero
 	 */
-	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="Attributes", meta=(AllowPrivateAccess=true))
+	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="Attributes", meta=(AllowPrivateAccess=true,ShowOnlyInnerProperties))
 	TArray<FAttribute> AttributeList;
 
 protected:

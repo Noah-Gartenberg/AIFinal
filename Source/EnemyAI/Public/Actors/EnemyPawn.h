@@ -19,7 +19,7 @@ class ENEMYAI_API AEnemyPawn : public APawn, public IEvolveable
 
 protected:
 	//Starts off null so that can be set up at runtime by the Enemy system
-	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Chromosome")
+	UPROPERTY(EditAnywhere,Instanced,BlueprintReadOnly,Category="Chromosome")
 	TObjectPtr<UChromosome> Chromosome = nullptr;
 public:
 	UPROPERTY(BlueprintAssignable,BlueprintCallable)

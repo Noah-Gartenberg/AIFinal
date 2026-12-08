@@ -18,7 +18,6 @@ void UEvolutionSubsystem::ExecuteEvolution(TArray<UChromosome*>& Chromosomes,TAr
 	TArray<int> indices = Selection(Chromosomes, CurrentHealthValues, MaxHealthValues);
 	Crossover(Chromosomes, indices);
 
-	//TODO: Weight attributes such that enemies become slightly less dangerous if player died and much stronger after a sufficient number of enemies killed since last evolution
 	WeightChromosomes(Chromosomes,bPlayerDead,NumEnemiesKilledSinceLastDamage);
 	
 	Mutation(Chromosomes);
