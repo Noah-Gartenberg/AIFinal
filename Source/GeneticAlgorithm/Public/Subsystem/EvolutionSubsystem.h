@@ -12,23 +12,11 @@ struct FAttribute;
 /**
  * Stores references to all chromosomes, conducts evolution, and redistributing the chromosomes
  */
-UCLASS(Blueprintable,BlueprintType)
+UCLASS(Abstract,Blueprintable,BlueprintType)
 class GENETICALGORITHM_API UEvolutionSubsystem : public UGameInstanceSubsystem
 {
 	GENERATED_BODY()
 protected:
-
-	/**
-	 * This is how many chromosomes will be saved to move to the next generation
-	 */
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Chromosome|Evolution",meta=(ClampMin="0.0",ClampMax="1.0"))
-	float PercentageOfEvolvers;
-
-	/**
-	 * This is how many chromosomes will be saved to move to the next generation
-	 */
-	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Chromosome|Evolution",meta=(ClampMin="0.0",ClampMax="1.0"))
-	float SelectionThreshold;
 
 	/**
 	 * The percentage chance a chromosome of an actor will be selected based on health

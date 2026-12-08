@@ -11,7 +11,7 @@
  * This class exists to provide easy access to all enemies in a world to other classes and systems without requiring collecting all of their info again and again and again
  * (UGameplayStatics)
  */
-UCLASS(Blueprintable,BlueprintType)
+UCLASS(Abstract,Blueprintable,BlueprintType)
 class ENEMYAI_API UEnemySubsystem : public UWorldSubsystem
 {
 	GENERATED_BODY()

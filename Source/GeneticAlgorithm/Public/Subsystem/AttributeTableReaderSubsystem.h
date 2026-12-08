@@ -15,7 +15,7 @@ struct FAttribute;
  * This class should decouple the data table from the evolution system and the chromosome, even though both classes need this
  */
 
-UCLASS(Blueprintable,BlueprintType)
+UCLASS(Abstract,Blueprintable,BlueprintType)
 class GENETICALGORITHM_API UAttributeTableReaderSubsystem : public UGameInstanceSubsystem
 {
 	GENERATED_BODY()

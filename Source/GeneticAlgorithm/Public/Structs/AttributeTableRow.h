@@ -10,8 +10,8 @@
 /**
  * This class will be used to create the data table rows that will actually instantiate the 
  */
-USTRUCT(BlueprintType)
-struct FAttributeTableRow
+USTRUCT(Blueprintable,BlueprintType)
+struct FAttributeTableRow : public FTableRowBase
 {
 	GENERATED_BODY()
 public:
