@@ -103,7 +103,9 @@ void UAttributeTableReaderSubsystem::GenerateRandomAttribute(FAttribute& OutAttr
 		AttributeEntries[RandomAttributeIndex].Type,
 		AttributeEntries[RandomAttributeIndex].LowerInclusiveValue,
 		AttributeEntries[RandomAttributeIndex].UpperInclusiveValue,
-		AttributeEntries[RandomAttributeIndex].DefaultValue + (VariationDirection * StartVariationAmount)
+		AttributeEntries[RandomAttributeIndex].DefaultValue + (VariationDirection * StartVariationAmount),
+		AttributeEntries[RandomAttributeIndex].MinMutateAmount,
+		AttributeEntries[RandomAttributeIndex].MaxMutateAmount
 	);
 	
 }

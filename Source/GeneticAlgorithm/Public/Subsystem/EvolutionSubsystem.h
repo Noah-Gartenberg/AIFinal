@@ -17,12 +17,6 @@ class GENETICALGORITHM_API UEvolutionSubsystem : public UGameInstanceSubsystem
 {
 	GENERATED_BODY()
 protected:
-	
-	/**
-	 * A data table containing a list of the basic attributes that the 
-	 */
-	UPROPERTY(EditAnywhere,BlueprintReadOnly,Category="Chromosome")
-	TObjectPtr<UDataTable> ChromosomeAttributeTable;
 
 	/**
 	 * This is how many chromosomes will be saved to move to the next generation
@@ -41,20 +35,20 @@ protected:
 	 */
 	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Chromosome|Evolution")
 	UCurveFloat* SelectionLikelihoodPerHealth;
-	
-	/**
-	 * An array of references to all active chromosomes --- update as they get added or removed, and execute evolution
-	 */
-	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Chromosome|Genetics")
-	TArray<TObjectPtr<UChromosome>> AllActiveChromosomes;
 
+	/**
+	 * How many enemies the player needs to kill in this evolution to make the enemies have a spike in difficulty
+	 */
+	UPROPERTY(EditDefaultsOnly,BlueprintReadOnly,Category="Chromosome|Evolution")
+	int EnemiesGetStrongerThreshold;
+
+	
 	/**
 	 * An array of free floating attributes --- update as they get added or removed, and execute evolution
 	 */
 	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Chromosome|Genetics")
-	TArray<FAttribute> AttributeGrabBag;
+	TArray<FAttribute> MutationAttributeGrabBag;
 
-	
 
 	//because selection is evaluated based on health and the player having died, I need to be able to pass that information back to here, associated with the actual actors who died --- um actually...
 	//what if I didn't? What if I just tracked if the player recently died & how many enemies they killed?
@@ -66,20 +60,17 @@ public:
 	 * Selection
 	 * Crossover
 	 * Mutation
+	 * @param Chromosomes
+	 * @param CurrentHealthValues
+	 * @param MaxHealthValues
 	 * @param bPlayerDead 
-	 * @param NumEnemiesKilled
-	 * @param EnemyHealthSurvivalCurve
-	 * @param HealthComponents 
+	 * @param NumEnemiesKilledSinceLastDamage 
 	 */
 	UFUNCTION(BlueprintCallable)
-	void ExecuteEvolution(bool bPlayerDead, int NumEnemiesKilled, UCurveFloat* EnemyHealthSurvivalCurve, TArray<UActorComponent*> HealthComponents);
+	void ExecuteEvolution(TArray<UChromosome*>& Chromosomes, TArray<double>& CurrentHealthValues, TArray<double>& MaxHealthValues, bool
+	                      bPlayerDead, int NumEnemiesKilledSinceLastDamage);
 
-
-	// --- Methods for birth and death
-
-	//called when enemies are born/created
-	void AddChromosome(UChromosome* NewChromosome);
-
+	
 	//called when enemies are killed
 	void OnChromosomeDestroyed(UChromosome* Killed);
 private:
@@ -87,9 +78,7 @@ private:
 	 * Does the selection process by iterating through all of the enemy health components, and the closer the enemy is to death --- without being dead --- the more likely they are to be selected
 	 * Will select a specific subset of the population based on a fraction of the max number of enemies
 	 */
-	TArray<int> Selection();
-
-	TArray<FAttribute> GenerateNRandomAttributes(int NumAttributes, bool bWeightStronger, bool bWeightWeaker);
+	TArray<int> Selection(TArray<UChromosome*>& Chromosomes, TArray<double>& CurrentHealthValues, TArray<double>& MaxHealthValues);
 
 	/**
 	 * 
@@ -100,29 +89,20 @@ private:
 	/**
 	 * Singular crossover point selection, randomly decided
 	 */
-	void Crossover(TArray<int> indices);
+	void Crossover(TArray<UChromosome*>& Chromosomes, TArray<int> indices);
+
+	/**
+	 * This function allows for weighting the chromosomes randomly in a given direction depending on current game events
+	 */
+	void WeightChromosomes(TArray<UChromosome*>& Chromosomes, bool bPlayerDead, int NumEnemiesKilledSinceLastDamage);
 
 	/**
 	 * If "grab bag" has traits inside, pull a random number of traits from it, otherwise, generate randomly
 	 */
-	void Mutation();
-
-	/**
-	 * Generates a ranom attribute
-	 * @param NumAttributesInRandAttribute 
-	 * @param AttributeTableRows
-	 * @param bWeightStronger
-	 * @param bWeightWeaker 
-	 * @return 
-	 */
-	FAttribute GenerateRandomAttribute(int NumAttributesInRandAttribute, TArray<FAttributeTableRow*> AttributeTableRows,
-	                                   bool bWeightStronger, bool
-	                                   bWeightWeaker);
+	void Mutation(TArray<UChromosome*>& Chromosomes);
 	
-public:
-	/**
-	 * Validates an inputted attribute
-	 * @return True if the inputted attribute guid exists in the ChromosomeAttributeTable, and false otherwise 
-	 */
-	bool AttributeIsValid(const FAttribute& Attribute) const;
+
+private:
+	// --- Error related functions ---
+	static void NoAttributeTableReaderSubsystem();
 };

@@ -52,6 +52,10 @@ protected:
 	double LowerInclusiveValue;
 	double UpperInclusiveValue;
 	double Value;
+	//the maximum amount that the variable is allowed to change each time it is changed some random amount
+	double MinChangeAmount;
+	//the minimum amount that the variable is allowed to change each time it is changed some random amount
+	double MaxChangeAmount;
 
 protected:
 	// --- These classes ensure that the lower inclusive value is not greater than the upper inclusive one and vice versa ---
@@ -62,7 +66,7 @@ public:
 
 	FAttribute();
 
-	FAttribute(FGuid NewGuid,FText NewName,ENumericValueType NewType, double NewLowerInclusiveValue, double NewUpperInclusiveValue, double NewValue);
+	FAttribute(FGuid NewGuid,FText NewName,ENumericValueType NewType, double NewLowerInclusiveValue, double NewUpperInclusiveValue, double NewValue,double MinimumChangeAmount, double MaximumChangeAmount);
 	
 public:
 	FGuid GetGuid() const;
@@ -71,6 +75,8 @@ public:
 	double GetLowerInclusiveValue() const;
 	double GetUpperInclusiveValue() const;
 	double GetValue() const;
+	double GetMinChangeAmount() const;
+	double GetMaxChangeAmount() const;
 
 	/**
 	 * This class needs to clamp the new value between the lower and higher values, and then cast it to the type of variable
@@ -80,7 +86,7 @@ public:
 	/**
 	 * Makes up random delta value and adds it to the current value
 	 */
-	void AddRandomDeltaValue(double MaxChangeAmount, double MinChangeAmount);
+	void AddRandomDeltaValue(int Direction, double Multiplier);
 
 	bool operator==(const FGuid& OtherGuid) const
 	{

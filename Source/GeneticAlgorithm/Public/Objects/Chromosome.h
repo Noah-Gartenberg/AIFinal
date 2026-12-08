@@ -138,7 +138,18 @@ public:
 	 * @param AttributesToAdd 
 	 */
 	void TryAddAttributesCrossover(bool bRemoveBackHalfOfAttributes, int index, TArray<FAttribute>& AttributesToAdd);
+
+	/**
+	 * This function will add a random delta value to each attribute based on the direction, where (see below)
+	 *  Less dangerous <=== (-1) direction (+1) ===> more dangerous
+	 *
+	 *  Each attribute will figure out for itself how much to vary itself by
+	 * @param Direction
+	 * @param Multiplier 
+	 */
+	void AddDirectedRandomDeltaToAttributeValues(int Direction, double Multiplier);
 	
+
 protected:
 	/**
 	 * Function that actually finds the value of the attribute --- if it doesn't exist, then go and check with the Attribute table reader subsystem

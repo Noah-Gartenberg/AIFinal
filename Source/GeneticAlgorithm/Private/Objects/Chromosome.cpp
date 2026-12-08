@@ -174,6 +174,14 @@ void UChromosome::TryAddAttributesCrossover(bool bRemoveBackHalfOfAttributes, in
 	}
 }
 
+void UChromosome::AddDirectedRandomDeltaToAttributeValues(int Direction,double Multiplier)
+{
+	for (int i = 0; i < AttributeList.Num(); i++)
+	{
+		AttributeList[i].AddRandomDeltaValue(Direction,Multiplier);
+	}
+}
+
 double UChromosome::GetAttributeValueThorough(const FGuid& AttributeGuid) const
 {
 	for (FAttribute attribute : AttributeList)

@@ -36,7 +36,7 @@ public:
 	UPROPERTY(EditAnywhere)
 	double MaxMutateAmount;
 
-	FAttributeTableRow() : FAttributeTableRow(FGuid(),FText(),ENumericValueType::Integer,INT_MIN,INT_MAX,0.0f,10,20) {}
+	FAttributeTableRow() : FAttributeTableRow(FGuid(),FText(),ENumericValueType::Integer,INT_MIN,INT_MAX,0.0f,0,INT_MAX) {}
 	FAttributeTableRow(FGuid Guid, const FText& AttributeName, ENumericValueType Type, double LowerInclusiveValue, double UpperInclusiveValue, double DefaultValue,double MinMutateAmount,double MaxMutateAmount) :
 		Guid(Guid), AttributeName(AttributeName),Type(Type),LowerInclusiveValue(LowerInclusiveValue),UpperInclusiveValue(UpperInclusiveValue), DefaultValue(DefaultValue), MinMutateAmount(MinMutateAmount), MaxMutateAmount(MaxMutateAmount) {}
 };

@@ -3,32 +3,20 @@
 
 #include "Subsystem/EvolutionSubsystem.h"
 
+#include "GeneticAlgorithm.h"
 #include "Objects/Chromosome.h"
 #include "Structs/Attribute.h"
-#include "Structs/AttributeTableRow.h"
+#include "Subsystem/AttributeTableReaderSubsystem.h"
 
-void UEvolutionSubsystem::ExecuteEvolution(bool bPlayerDead, int NumEnemiesKilled,
-	UCurveFloat* EnemyHealthSurvivalCurve, TArray<UActorComponent*> HealthComponents)
+void UEvolutionSubsystem::ExecuteEvolution(TArray<UChromosome*>& Chromosomes,TArray<double>& CurrentHealthValues, TArray<double>& MaxHealthValues, bool bPlayerDead, int NumEnemiesKilledSinceLastDamage)
 {
-	TArray<int> indices = Selection();
-	Crossover(indices);
-	Mutation();
-}
+	TArray<int> indices = Selection(Chromosomes, CurrentHealthValues, MaxHealthValues);
+	Crossover(Chromosomes, indices);
 
-void UEvolutionSubsystem::AddChromosome(UChromosome* NewChromosome)
-{
-	if (!NewChromosome)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("Chromosome is null"));
-		return;
-	}
-	if (AllActiveChromosomes.Contains(NewChromosome))
-	{
-		UE_LOG(LogTemp, Warning, TEXT("Chromosome already exists"));
-		return;
-	}
-
-	AllActiveChromosomes.Add(NewChromosome);
+	//TODO: Weight attributes such that enemies become slightly less dangerous if player died and much stronger after a sufficient number of enemies killed since last evolution
+	WeightChromosomes(Chromosomes,bPlayerDead,NumEnemiesKilledSinceLastDamage);
+	
+	Mutation(Chromosomes);
 }
 
 void UEvolutionSubsystem::OnChromosomeDestroyed(UChromosome* Killed)
@@ -38,154 +26,142 @@ void UEvolutionSubsystem::OnChromosomeDestroyed(UChromosome* Killed)
 		UE_LOG(LogTemp, Warning, TEXT("Chromosome is null"));
 		return;
 	}
-	if (!AllActiveChromosomes.Contains(Killed))
-	{
-		UE_LOG(LogTemp, Warning, TEXT("Chromosome is not in the list"));
-		return;
-	}
 	//before removing it, get its attributes
 	TArray<FAttribute> PassedOnAttributes = Killed->GetReplicatedAttributes();
 	for (int i = 0; i < PassedOnAttributes.Num(); i++)
 	{
-		AttributeGrabBag.Add(PassedOnAttributes[i]);
-		
+		MutationAttributeGrabBag.Add(PassedOnAttributes[i]);
 	}
-	AllActiveChromosomes.Remove(Killed);
-	
 }
 
-TArray<int> UEvolutionSubsystem::Selection()
+TArray<int> UEvolutionSubsystem::Selection(TArray<UChromosome*>& Chromosomes,TArray<double>& CurrentHealthValues, TArray<double>& MaxHealthValues)
 {
 	//ensure is even number 
 	
 	TArray<int> SelectionIndices = TArray<int>();
-	for (int i = 0; i < AllActiveChromosomes.Num(); i++)
+	for (int i = 0; i < Chromosomes.Num(); i++)
 	{
 		//Selection based on health remaining and a curve that requires access to the actor health
-		SelectionIndices.Add(SelectionLikelihoodPerHealth->GetFloatValue(/* TODO: Actor Health*/ 0) * AllActiveChromosomes[i]->GetAttributesNum());
+		double HealthPercent = CurrentHealthValues[i]/MaxHealthValues[i];
+		SelectionIndices.Add(SelectionLikelihoodPerHealth->GetFloatValue(HealthPercent) * Chromosomes[i]->GetAttributesNum());
 	}
 	return SelectionIndices;
-	
-}
-
-TArray<FAttribute> UEvolutionSubsystem::GenerateNRandomAttributes(int NumAttributes, bool bWeightStronger,
-                                                                  bool bWeightWeaker)
-{
-	TArray<FAttribute> AttributesList = TArray<FAttribute>();
-	TArray<FAttributeTableRow*> AttributeTableRows;
-	ChromosomeAttributeTable->GetAllRows(FString(),AttributeTableRows);
-	
-	//making the list of attributes
-	for (int index = 0; index < NumAttributes; index++)
-	{
-		//pick a random attribute in the table and add it in
-		FAttribute tempAttribute = GenerateRandomAttribute(NumAttributes, AttributeTableRows, bWeightStronger, bWeightWeaker);
-
-		AttributesList.Add(tempAttribute);
-	}
-	return AttributesList;
-}
-
-FAttribute UEvolutionSubsystem::GenerateRandomAttribute(int NumAttributesInRandAttribute,
-                                                        TArray<FAttributeTableRow*> AttributeTableRows,
-                                                        bool bWeightStronger, bool bWeightWeaker)
-{
-	int i = FMath::RandRange(0, NumAttributesInRandAttribute);
-
-	double MutateAmount = FMath::RandRange(-1 * AttributeTableRows[i]->MaxMutateAmount, AttributeTableRows[i]->MaxMutateAmount);
-	//doesn't guarantee will be weaker, but does ensure that it changes a little at minimum
-	if (bWeightStronger)
-	{
-		MutateAmount += FMath::RandRange(2 * AttributeTableRows[i]->MinMutateAmount, 2 * AttributeTableRows[i]->MaxMutateAmount);
-	}
-	if (bWeightWeaker)
-	{
-		MutateAmount += FMath::RandRange(-2 * AttributeTableRows[i]->MaxMutateAmount, -2 * AttributeTableRows[i]->MinMutateAmount);
-	}
-	
-	FAttribute tempAttribute = FAttribute(
-		AttributeTableRows[i]->Guid,
-		AttributeTableRows[i]->AttributeName,
-		AttributeTableRows[i]->Type,
-		AttributeTableRows[i]->LowerInclusiveValue,
-		AttributeTableRows[i]->UpperInclusiveValue,
-		AttributeTableRows[i]->DefaultValue + MutateAmount
-	);
-	return tempAttribute;
 }
 
 TObjectPtr<UChromosome> UEvolutionSubsystem::CreateRandomChromosomeInstance(int NumAttributesInChromosome)
 {
-	TArray<FAttribute> AttributesList = GenerateNRandomAttributes(NumAttributesInChromosome, false, false);
+	UAttributeTableReaderSubsystem* AttributeTableReaderSubsystem = GetGameInstance()->GetSubsystem<UAttributeTableReaderSubsystem>();
+	if (!AttributeTableReaderSubsystem)
+	{
+		NoAttributeTableReaderSubsystem();
+		return nullptr;
+	}
+	
+	TArray<FAttribute> CreatedAttributes;
+	AttributeTableReaderSubsystem->GenerateNRandomAttributes(NumAttributesInChromosome,CreatedAttributes);
+	
 	TObjectPtr<UChromosome> NewChromosome = CreateDefaultSubobject<UChromosome>(FName());
-	NewChromosome->SetAttributes(AttributesList);
+	NewChromosome->SetAttributes(CreatedAttributes);
 	return NewChromosome;
 }
 
-void UEvolutionSubsystem::Crossover(TArray<int> indices)
+void UEvolutionSubsystem::Crossover(TArray<UChromosome*>& Chromosomes,TArray<int> indices)
 {
-	//since it has to be even to avoid issues, a guard clause to ensure no OOB errors
-	if (AllActiveChromosomes.Num() % 2 == 1)
-	{
-		//generate a random chromosome and stuff it in for crossover's sake
-		static constexpr int NumAttributesInRandAttribute = 7; 
-		indices.Add(FMath::RandRange(0,NumAttributesInRandAttribute));
-		AllActiveChromosomes.Add(CreateRandomChromosomeInstance(NumAttributesInRandAttribute));
-	}
+	//since it has to be even to avoid issues, will just not evolve the odd one --- which could be interesting for diversity
 	
 	//crossover formula: select a random even assortment of chromosomes, and select and do crossover
-	for (int i = 0; i < AllActiveChromosomes.Num(); i++)
+	int CrossoverIterations = Chromosomes.Num() % 2 == 0 ? Chromosomes.Num() : Chromosomes.Num() - 1;
+	for (int i = 0; i < CrossoverIterations; i++)
 	{
 		
 		//if the index that it replaces is more than the successive one, start from index 0 and move forward; else, start at index n and move to index
 		bool bIndexMoreThanHalf = indices[i] <= indices[i+1];
-		TArray<FAttribute> GetCutAttributesI = AllActiveChromosomes[i]->GetCrossoverAttributes(bIndexMoreThanHalf, indices[i]);
-		TArray<FAttribute> GetCutAttributesIPlusOne = AllActiveChromosomes[i]->GetCrossoverAttributes(bIndexMoreThanHalf,indices[i+1]);
+		TArray<FAttribute> GetCutAttributesI = Chromosomes[i]->GetCrossoverAttributes(bIndexMoreThanHalf, indices[i]);
+		TArray<FAttribute> GetCutAttributesIPlusOne = Chromosomes[i]->GetCrossoverAttributes(bIndexMoreThanHalf,indices[i+1]);
 		
-		AllActiveChromosomes[i]->RemoveAttributesCrossover(bIndexMoreThanHalf,indices[i]);
-		AllActiveChromosomes[i]->TryAddAttributesCrossover(bIndexMoreThanHalf,indices[i],GetCutAttributesIPlusOne);
-		AllActiveChromosomes[i+1]->RemoveAttributesCrossover(bIndexMoreThanHalf,indices[i+1]);
-		AllActiveChromosomes[i+1]->TryAddAttributesCrossover(bIndexMoreThanHalf,indices[i+1],GetCutAttributesI);
+		Chromosomes[i]->RemoveAttributesCrossover(bIndexMoreThanHalf,indices[i]);
+		Chromosomes[i]->TryAddAttributesCrossover(bIndexMoreThanHalf,indices[i],GetCutAttributesIPlusOne);
+		Chromosomes[i+1]->RemoveAttributesCrossover(bIndexMoreThanHalf,indices[i+1]);
+		Chromosomes[i+1]->TryAddAttributesCrossover(bIndexMoreThanHalf,indices[i+1],GetCutAttributesI);
 	}
-	
 }
 
-void UEvolutionSubsystem::Mutation()
+void UEvolutionSubsystem::WeightChromosomes(TArray<UChromosome*>& Chromosomes, bool bPlayerDead, int NumEnemiesKilledSinceLastDamage)
+{
+	// Less dangerous <=== (-1) direction (+1) ===> more dangerous
+	int direction = 0;
+	//How much the added value should be scaled before adding by the max or min possible amount (for when want new values to be more consistently big in a direction)
+	double Multiplier = 1;
+	if (bPlayerDead)
+	{
+		direction = -1;
+		//Not keeping multiplier at 1 because player died --- want it to shift dramatically down enough that this won't happen
+		Multiplier = 1.15;
+	}
+	else if (NumEnemiesKilledSinceLastDamage > EnemiesGetStrongerThreshold)
+	{
+		direction = 1;
+		//small multiplier because don't want them getting that much more noticeably difficult
+		Multiplier = .65;
+	}
+
+	if (direction == 0)
+	{
+		//No point in making enemies generally more OR less dangerous
+		return;
+	}
+	
+	for (int i = 0; i < Chromosomes.Num(); i++)
+	{
+		Chromosomes[i]->AddDirectedRandomDeltaToAttributeValues(direction, Multiplier);
+	}
+}
+
+void UEvolutionSubsystem::Mutation(TArray<UChromosome*>& Chromosomes)
 {
 
 	//loop through each chromosome, and generate a few indices to mutate, and pass them in along with randomly generated mutation attributes
 	//do not have to exist in the chromosome already
-	for (int i = 0; i < AllActiveChromosomes.Num(); i++)
+	for (int i = 0; i < Chromosomes.Num(); i++)
 	{
-		int NumIndices = FMath::RandRange(0,AllActiveChromosomes.Num());
+		int NumIndices = FMath::RandRange(0,Chromosomes.Num());
 		TArray<int> MutationIndices = TArray<int>();
 		for (int j = 0; j < NumIndices; j++)
 		{
 			//yes, theoretically can get repeats, and I am fine with that...
-			MutationIndices.Add(FMath::RandRange(0,AllActiveChromosomes.Num()));
+			MutationIndices.Add(FMath::RandRange(0,Chromosomes.Num()));
 		}
 		
 		TArray<FAttribute> Mutations;
-		if (AttributeGrabBag.Num() > NumIndices)
+		if (MutationAttributeGrabBag.Num() > NumIndices)
 		{
 			Mutations = TArray<FAttribute>();
 			for (int j = 0; j < NumIndices; j++)
 			{
 				//recirculate old mutations in case they are worth having
-				Mutations.Add(AttributeGrabBag.Pop());
+				Mutations.Add(MutationAttributeGrabBag.Pop());
 			}
 		}
 		else
 		{
-			//TODO: If the player died, then actually ensure everything reduces
-			//TODO: if the player has killed a lot since their last death, then make them all stronger only
-			Mutations = GenerateNRandomAttributes(NumIndices, false, false);
+			UAttributeTableReaderSubsystem* AttributeTableReaderSubsystem = GetGameInstance()->GetSubsystem<UAttributeTableReaderSubsystem>();
+			if (AttributeTableReaderSubsystem)
+			{
+				NoAttributeTableReaderSubsystem();
+				return; 
+			}
+			AttributeTableReaderSubsystem->GenerateNRandomAttributes(NumIndices, Mutations);
 		}
 
 		for (int k = 0; k < MutationIndices.Num(); k++)
 		{
 			//apply mutations
-			AllActiveChromosomes[k]->ModifyOrAddAttributeAtIndex(Mutations[k],MutationIndices[k]);
+			Chromosomes[k]->ModifyOrAddAttributeAtIndex(Mutations[k],MutationIndices[k]);
 		}
 	}
+}
+
+void UEvolutionSubsystem::NoAttributeTableReaderSubsystem()
+{
+	UE_LOG(LogGeneticAlgorithm,Error,TEXT("No AttributeTableReaderSubsystem Could be Found"));
 }

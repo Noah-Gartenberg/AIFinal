@@ -15,20 +15,29 @@ bool FAttribute::ValidateUpperInclusiveValue(double NewUpperInclusiveValue) cons
 	return UpperInclusiveValue >= LowerInclusiveValue;
 }
 
-FAttribute::FAttribute(): FAttribute(FGuid(),FText(),ENumericValueType::Integer, INT_MIN, INT_MAX,0)
+FAttribute::FAttribute(): FAttribute(FGuid(),FText(),ENumericValueType::Integer, INT_MIN, INT_MAX,0,0,INT_MAX)
 {}
 
 FAttribute::FAttribute(FGuid NewGuid, FText NewName, ENumericValueType NewType, double NewLowerInclusiveValue,
-                           double NewUpperInclusiveValue, double NewValue):
+                           double NewUpperInclusiveValue, double NewValue, double MinimumChangeAmount, double MaximumChangeAmount):
 	Guid(NewGuid), Type(NewType)
 {
 	LowerInclusiveValue = NewLowerInclusiveValue;
 	if (!ValidateUpperInclusiveValue(NewUpperInclusiveValue))
 	{
-		UE_LOG(LogGeneticAlgorithm,Error,TEXT("Upper inclusive value needs to be more than the lower inclusive value; setting upper inclusive value to be lower inlcusive value"));
+		UE_LOG(LogGeneticAlgorithm,Error,TEXT("Upper inclusive value needs to be more than the lower inclusive value; setting upper inclusive value to be lower inclusive value"));
 		NewUpperInclusiveValue = LowerInclusiveValue;
 	}
 	UpperInclusiveValue = NewUpperInclusiveValue;
+
+	if (MaximumChangeAmount < MinimumChangeAmount)
+	{
+		UE_LOG(LogGeneticAlgorithm,Error,TEXT("The maximum change amount was inputtted as less than the minimum change amount; they were set as equivalent"));
+		//worst comes to worst, this should just be the same value
+		MaximumChangeAmount = MinimumChangeAmount;
+	}
+	MinChangeAmount = MinimumChangeAmount;
+	MaxChangeAmount = MaximumChangeAmount;
 	SetValue(NewValue);
 }
 
@@ -49,6 +58,16 @@ double FAttribute::GetUpperInclusiveValue() const
 
 double FAttribute::GetValue() const
 {return Value;}
+
+double FAttribute::GetMinChangeAmount() const
+{
+	return MinChangeAmount;
+}
+
+double FAttribute::GetMaxChangeAmount() const
+{
+	return MaxChangeAmount;
+}
 
 void FAttribute::SetValue(double NewValue)
 {
@@ -71,10 +90,13 @@ void FAttribute::SetValue(double NewValue)
 	}
 }
 
-void FAttribute::AddRandomDeltaValue(double MaxChangeAmount, double MinChangeAmount)
+void FAttribute::AddRandomDeltaValue(int Direction, double Multiplier)
 {
-	double randPercent = FMath::RandRange(-1.0f,1.0f);
-	double range = MaxChangeAmount - MinChangeAmount;
-	double delta = randPercent * range;
-	SetValue(GetValue() + delta);
+	if (Direction > 1 || Direction < 0)
+	{
+		Direction = FMath::Sign(Direction);
+	}
+	
+	double deltaMagnitude = FMath::RandRange(MinChangeAmount,MaxChangeAmount) * Multiplier;
+	SetValue(deltaMagnitude + GetValue());
 }
