@@ -73,7 +73,8 @@ void UEnemySubsystem::TriggerEvolution(bool bPlayerDied)
 	TArray<UChromosome*> Chromosomes = TArray<UChromosome*>();
 	for (int i = 0; i < AllEnemies.Num(); i++)
 	{
-		Chromosomes.Add(Cast<IEvolveable>(AllEnemies[i])->GetChromosome());
+		TScriptInterface<IEvolveable> Reference = AllEnemies[i];
+		Chromosomes.Add(Reference->GetChromosome());
 	}
 
 	//TODO: UPDATE with actual health variables once interface done
