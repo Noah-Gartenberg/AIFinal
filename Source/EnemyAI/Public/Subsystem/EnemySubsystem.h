@@ -43,6 +43,8 @@ protected:
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
 
 	virtual void OnEnemyDead(APawn* DeadPawn, UChromosome* ChromosomeReference);
+
+	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
 public:
 	//public right now for access's sake
 	UFUNCTION(BlueprintCallable)

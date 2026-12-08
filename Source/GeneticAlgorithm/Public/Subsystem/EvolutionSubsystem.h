@@ -16,6 +16,11 @@ UCLASS(Abstract,Blueprintable,BlueprintType)
 class GENETICALGORITHM_API UEvolutionSubsystem : public UGameInstanceSubsystem
 {
 	GENERATED_BODY()
+
+protected:
+	// --- Inherited methods ---
+	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
+	
 protected:
 
 	/**

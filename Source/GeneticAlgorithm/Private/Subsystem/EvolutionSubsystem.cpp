@@ -8,6 +8,11 @@
 #include "Structs/Attribute.h"
 #include "Subsystem/AttributeTableReaderSubsystem.h"
 
+bool UEvolutionSubsystem::ShouldCreateSubsystem(UObject* Outer) const
+{
+	return this->GetClass()->IsInBlueprint() && Super::ShouldCreateSubsystem(Outer);
+}
+
 void UEvolutionSubsystem::ExecuteEvolution(TArray<UChromosome*>& Chromosomes,TArray<double>& CurrentHealthValues, TArray<double>& MaxHealthValues, bool bPlayerDead, int NumEnemiesKilledSinceLastDamage)
 {
 	TArray<int> indices = Selection(Chromosomes, CurrentHealthValues, MaxHealthValues);
@@ -60,7 +65,7 @@ TObjectPtr<UChromosome> UEvolutionSubsystem::CreateRandomChromosomeInstance(int 
 	TArray<FAttribute> CreatedAttributes;
 	AttributeTableReaderSubsystem->GenerateNRandomAttributes(NumAttributesInChromosome,CreatedAttributes);
 	
-	TObjectPtr<UChromosome> NewChromosome = Cast<UChromosome>(CreateDefaultSubobject(FName("Chromosome"),UChromosome::StaticClass(),UChromosome::StaticClass(),true,false));
+	TObjectPtr<UChromosome> NewChromosome = Cast<UChromosome>(NewObject<UChromosome>(this));
 	NewChromosome->SetAttributes(CreatedAttributes);
 	return NewChromosome;
 }

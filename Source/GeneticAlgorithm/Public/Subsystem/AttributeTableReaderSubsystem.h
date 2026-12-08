@@ -51,6 +51,8 @@ protected:
 	//Need to read the data table and create the array of structs
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 
+	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
+
 public:
 	/**
 	 * Validates an inputted attribute

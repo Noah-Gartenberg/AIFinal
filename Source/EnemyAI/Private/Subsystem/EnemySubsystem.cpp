@@ -52,6 +52,11 @@ void UEnemySubsystem::OnEnemyDead(APawn* DeadPawn, UChromosome* ChromosomeRefere
 	}
 }
 
+bool UEnemySubsystem::ShouldCreateSubsystem(UObject* Outer) const
+{
+	return this->GetClass()->IsInBlueprint() && Super::ShouldCreateSubsystem(Outer);
+}
+
 void UEnemySubsystem::OnPlayerDied()
 {
 	TriggerEvolution(true);

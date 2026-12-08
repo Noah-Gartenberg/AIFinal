@@ -35,6 +35,11 @@ void UAttributeTableReaderSubsystem::Initialize(FSubsystemCollectionBase& Collec
 	ReadInAttributeTable();
 }
 
+bool UAttributeTableReaderSubsystem::ShouldCreateSubsystem(UObject* Outer) const
+{
+	return this->GetClass()->IsInBlueprint() && Super::ShouldCreateSubsystem(Outer);
+}
+
 bool UAttributeTableReaderSubsystem::AttributeIsValid(const FAttribute& Attribute) const
 {
 	return AttributeIsValid(Attribute.GetGuid());
