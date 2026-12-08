@@ -37,3 +37,9 @@ Overview of sample use cases & results: Currently there are three major sample c
   <li>Player dies after killing many enemies, leading to the enemies getting an extra boost to their capabilities</li>
 </ol>
 
+Code Points of entry:
+<ol>
+  <li>The genetic algorithm functionality exists in the genetic algorithm module, but the AIEnemy module has classes that hook into it</li>
+  <li>The subsystems folders are where most code execution happens</li>
+</ol>
+
