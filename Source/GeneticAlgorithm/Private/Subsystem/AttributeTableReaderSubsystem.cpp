@@ -27,10 +27,11 @@ void UAttributeTableReaderSubsystem::ReadInAttributeTable()
 	}
 }
 
-void UAttributeTableReaderSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+void UAttributeTableReaderSubsystem::CallStartUp()
 {
-	Super::Initialize(Collection);
-
+	//game instance calls the Initialize event before subsystems are made... goody...
+	//source: https://forums.unrealengine.com/t/game-instance-subsystem-not-initialized-during-gameinstance-event-init/1257768/2
+	
 	//Set up the array of attributes
 	ReadInAttributeTable();
 }

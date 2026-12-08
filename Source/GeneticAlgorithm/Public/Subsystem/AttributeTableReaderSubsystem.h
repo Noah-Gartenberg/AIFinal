@@ -46,10 +46,20 @@ private:
 	 * Sets up AttributeEntries set by reading in the attribute table
 	 */
 	void ReadInAttributeTable();
+
+public:
+	//method to read in all data
+	//Need to read the data table and create the array of structs
+	//so apparently initialize event is fired before subsystems are initialized
+	virtual void CallStartUp();
 protected:
+
+	//so apparently initialize event is fired before subsystems are initialized
 	
 	//Need to read the data table and create the array of structs
-	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+	//virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+	//virtual void OnWorldBeginPlay(UWorld& InWorld) override;
+	
 
 	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
 

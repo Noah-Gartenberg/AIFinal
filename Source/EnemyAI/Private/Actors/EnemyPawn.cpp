@@ -36,6 +36,7 @@ void AEnemyPawn::Destroyed()
 	if (OnEnemyDied.IsBound())
 	{
 		OnEnemyDied.Broadcast(this,Chromosome);
+		OnEnemyDied.Clear();
 	}
 
 	Super::Destroyed();

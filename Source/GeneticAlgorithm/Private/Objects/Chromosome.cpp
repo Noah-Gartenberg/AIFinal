@@ -117,13 +117,13 @@ void UChromosome::RemoveAttributesCrossover(bool bRemoveBackHalfOfAttributes, in
 	index = FMath::Clamp(index,0,AttributeList.Num()-1);
 	
 	int startingIndex = bRemoveBackHalfOfAttributes ? index : 0;
-	int endingIndex = bRemoveBackHalfOfAttributes ? AttributeList.Num() : index;
+	int endingIndex = bRemoveBackHalfOfAttributes ? AttributeList.Num()-1 : index;
 
 	//count down to avoid out of bounds error
 	int currIndex = endingIndex;
 
 	//because could be removing, decrease value to avoid out of bounds errors
-	while (currIndex >= startingIndex)
+	while (currIndex > startingIndex && currIndex > AttributeList.Num())
 	{
 		//kinda overkill but whatever
 		TryRemoveAttribute(AttributeList[currIndex].GetGuid());
@@ -137,7 +137,7 @@ TArray<FAttribute> UChromosome::GetCrossoverAttributes(bool bRemoveBackHalfOfAtt
 	index = FMath::Clamp(index,0,AttributeList.Num()-1);
 	
 	int startingIndex = bRemoveBackHalfOfAttributes ? index : 0;
-	int endingIndex = bRemoveBackHalfOfAttributes ? AttributeList.Num() : index;
+	int endingIndex = bRemoveBackHalfOfAttributes ? AttributeList.Num()-1 : index;
 
 	//count down to avoid out of bounds error
 	int currIndex = startingIndex;
@@ -146,7 +146,7 @@ TArray<FAttribute> UChromosome::GetCrossoverAttributes(bool bRemoveBackHalfOfAtt
 	TArray<FAttribute> CrossoverArray = TArray<FAttribute>();
 	
 	//because could be adding, increase value to avoid out of bounds errors
-	while (currIndex <= endingIndex)
+	while (currIndex < endingIndex  && currIndex < AttributeList.Num())
 	{
 		CrossoverArray.Add(AttributeList[currIndex]);
 		currIndex++;

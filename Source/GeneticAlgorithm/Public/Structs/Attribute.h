@@ -43,7 +43,8 @@ struct FAttribute
 {
 	GENERATED_BODY()
 
-protected:
+//protected:
+public: //for display purposes
 	FGuid Guid;
 	FText AttributeName;
 	ENumericValueType Type;

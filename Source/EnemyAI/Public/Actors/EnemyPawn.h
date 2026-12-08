@@ -21,7 +21,7 @@ protected:
 	//Starts off null so that can be set up at runtime by the Enemy system
 	UPROPERTY(VisibleAnywhere,BlueprintReadOnly,Category="Chromosome")
 	TObjectPtr<UChromosome> Chromosome = nullptr;
-
+public:
 	UPROPERTY(BlueprintAssignable,BlueprintCallable)
 	FOnEnemyDied OnEnemyDied;
 public:

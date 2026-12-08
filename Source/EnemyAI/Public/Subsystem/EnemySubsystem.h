@@ -42,6 +42,7 @@ protected:
 	//this function is used to set up the array of enemies
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
 
+	UFUNCTION()
 	virtual void OnEnemyDead(APawn* DeadPawn, UChromosome* ChromosomeReference);
 
 	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;

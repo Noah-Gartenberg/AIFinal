@@ -5,6 +5,7 @@
 
 #include "Kismet/GameplayStatics.h"
 #include "GeneticAlgorithm/Public/Subsystem/EvolutionSubsystem.h"
+#include "Subsystem/AttributeTableReaderSubsystem.h"
 
 UEnemySubsystem::UEnemySubsystem() : AllEnemies(TArray<AActor*>())
 {
@@ -22,7 +23,16 @@ void UEnemySubsystem::OnWorldBeginPlay(UWorld& InWorld)
 {
 	Super::OnWorldBeginPlay(InWorld);
 
+	//See AttributeTableReaderSubsystem for why I can't just rely on its inherited Initialize() method...
+	UAttributeTableReaderSubsystem* TableReaderSubsystem = GetWorld()->GetGameInstance()->GetSubsystem<UAttributeTableReaderSubsystem>();
+	TableReaderSubsystem->CallStartUp();
+
 	UGameplayStatics::GetAllActorsOfClass(&InWorld,EnemyBaseClass,AllEnemies);
+
+	for (int i = 0; i < AllEnemies.Num(); i++)
+	{
+		Cast<AEnemyPawn>(AllEnemies[i])->OnEnemyDied.AddDynamic(this,&UEnemySubsystem::OnEnemyDead);
+	}
 
 	SetUpAllEnemyChromosomes();
 }
