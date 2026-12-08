@@ -37,6 +37,14 @@ Overview of sample use cases & results: Currently there are three major sample c
   <li>Player dies after killing many enemies, leading to the enemies getting an extra boost to their capabilities</li>
 </ol>
 
+Proof it works:
+<ul>
+  <li>Unfortunately, I do not have the time to make a widget to prove it works fully, so there are two options:</li>
+  <ol>
+    <li>Trust me, and while playing, trigger any of the above cases, and then eject (click the thin upwards pointing grey triangle over the grey rectangle of the same shade to the right of the play button from earlier, and select one of the enemies. In the details panel, you will see that the enemy’s Chromosome has a dropdown triangle — click that and you can see how many items it has and that it changes (I know this option really doesn’t work too well for this project).</li>
+  <li>Close unreal engine and open Rider or maybe visual studio.Add breakpoints at spots where you want to see if the values change and then press the play in debug mode button. The names won’t show, but when you hover over the values in the ide they should preview. you’ll see they’re there and that’s kind of proof.</li>
+  </ol>
+</ul>
 Code Points of entry:
 <ol>
   <li>The genetic algorithm functionality exists in the genetic algorithm module, but the AIEnemy module has classes that hook into it</li>
