@@ -25,7 +25,7 @@ Running it:
   </ol></li>
   <li>You can also navigate back a level, back to Blueprints, and open test blueprints, and change the variables in the data table or the curve. </li>
   <li>Once you’re ready, press the green sideways triangle button at the top and you’ll enter play mode.
-  <ol>Ideally, everything will work out of debug mode — and it should — but I got burned earlier tonight because Unreal Engine has a subsystem class called GameInstanceSubsystem that inherits an Initialize method… the GameInstance calls that event before the subsystems are created so that method in the GameInstanceSubsystem class never fires and that ate a full hour of my time because nowhere does it mention that in the suddenly lacking documentation…</ol></li>
+  <ol><li>Ideally, everything will work out of debug mode — and it should — but I got burned earlier tonight because Unreal Engine has a subsystem class called GameInstanceSubsystem that inherits an Initialize method… the GameInstance calls that event before the subsystems are created so that method in the GameInstanceSubsystem class never fires and that ate a full hour of my time because nowhere does it mention that in the suddenly lacking documentation…</li></ol></li>
   <li>Control the camera with your mouse, and move with the wasd keys</li>
   <li>There are three boxes with text that explains what they will do if you enter them. The white cubes are the stand ins for the enemies</li>
 </ol>
