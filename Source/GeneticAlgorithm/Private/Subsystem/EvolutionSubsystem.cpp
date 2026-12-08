@@ -189,18 +189,3 @@ void UEvolutionSubsystem::Mutation()
 		}
 	}
 }
-
-bool UEvolutionSubsystem::AttributeIsValid(const FAttribute& Attribute) const
-{
-	TArray<FAttributeTableRow*> AttributeRows;
-	//Know what? Memory schmemory --- I do not feel like figuring out how to find the value without loading it all into memory.
-	ChromosomeAttributeTable->GetAllRows(FString(),AttributeRows);
-	for (FAttributeTableRow* TableRow : AttributeRows)
-	{
-		if (TableRow->Guid == Attribute.GetGuid())
-		{
-			return true;
-		}
-	}
-	return false;
-}
