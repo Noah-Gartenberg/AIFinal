@@ -5,6 +5,7 @@
 
 #include "GeneticAlgorithm.h"
 #include "Structs/Attribute.h"
+#include "Subsystem/AttributeTableReaderSubsystem.h"
 
 //removed to maintain proper separation of data
 //Maybe move to a function library
@@ -97,19 +98,6 @@ bool UChromosome::ContainsAttributeLazy(const FGuid& AttributeGuid) const
 	return false;
 }
 
-double UChromosome::GetAttributeValue(FAttribute& Attribute) const
-{
-	//if attribute doesn't exist, return as such
-	if (!ContainsAttributeLazy(Attribute))
-	{
-		UE_LOG(LogGeneticAlgorithm, Warning, TEXT("Set does not contain attribute with GUID %s, named here %s"),
-		       *Attribute.GetGuid().ToString(), *Attribute.GetName().ToString());
-		return 0;
-	}
-
-	return FindAttributeValue(Attribute.GetGuid());
-}
-
 TArray<FAttribute> UChromosome::GetReplicatedAttributes()
 {
 	TArray<FAttribute> ReplicatedAttributes = TArray<FAttribute>();
@@ -186,7 +174,7 @@ void UChromosome::TryAddAttributesCrossover(bool bRemoveBackHalfOfAttributes, in
 	}
 }
 
-double UChromosome::FindAttributeValue(const FGuid& AttributeGuid) const
+double UChromosome::GetAttributeValueThorough(const FGuid& AttributeGuid) const
 {
 	for (FAttribute attribute : AttributeList)
 	{
@@ -195,10 +183,21 @@ double UChromosome::FindAttributeValue(const FGuid& AttributeGuid) const
 			return attribute.GetValue();
 		}
 	}
+	UAttributeTableReaderSubsystem* AttributeReaderSubsystem = GetWorld()->GetGameInstance()->GetSubsystem<UAttributeTableReaderSubsystem>();
+	if (AttributeReaderSubsystem)
+	{
+		return AttributeReaderSubsystem->GetDefaultValueOfAttribute(AttributeGuid);
+	}
+	//in case the subsystem isn't found
 	return 0;
 }
 
-double UChromosome::GetAttributeValue(const FGuid& AttributeGuid) const
+double UChromosome::GetAttributeValueLazy(const FAttribute& Attribute) const
+{
+	return GetAttributeValueLazy(Attribute.GetGuid());
+}
+
+double UChromosome::GetAttributeValueLazy(const FGuid& AttributeGuid) const
 {
 	//if attribute doesn't exist, return as such
 	if (!ContainsAttributeLazy(AttributeGuid))
@@ -207,5 +206,6 @@ double UChromosome::GetAttributeValue(const FGuid& AttributeGuid) const
 			   *AttributeGuid.ToString());
 		return 0;
 	}
-	return FindAttributeValue(AttributeGuid);
+	return GetAttributeValueThorough(AttributeGuid);
 }
+

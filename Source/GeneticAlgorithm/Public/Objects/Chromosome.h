@@ -141,23 +141,23 @@ public:
 	
 protected:
 	/**
-	 * Function that actually finds the guid
+	 * Function that actually finds the value of the attribute --- if it doesn't exist, then go and check with the Attribute table reader subsystem
 	 * @param AttributeGuid 
 	 * @return 
 	 */
 	UFUNCTION()
-	double FindAttributeValue(const FGuid& AttributeGuid) const;
+	double GetAttributeValueThorough(const FGuid& AttributeGuid) const;
 public:
 	/**
 	 * Verifies the attribute guid exists in the set, and then returns its value, or 0 ---- should have checked if it existed first
 	 * @param Attribute
 	 * @return 
 	 */
-	double GetAttributeValue(FAttribute& Attribute) const;
+	double GetAttributeValueLazy(const FAttribute& Attribute) const;
 	/**
 	 * Verifies the attribute guid exists in the set, and then returns its value, or 0 ---- should have checked if it existed first
 	 * @param AttributeGuid 
 	 * @return 
 	 */
-	double GetAttributeValue(const FGuid& AttributeGuid) const;
+	double GetAttributeValueLazy(const FGuid& AttributeGuid) const;
 };
