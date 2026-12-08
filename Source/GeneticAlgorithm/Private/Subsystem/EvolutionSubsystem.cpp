@@ -60,7 +60,7 @@ TObjectPtr<UChromosome> UEvolutionSubsystem::CreateRandomChromosomeInstance(int 
 	TArray<FAttribute> CreatedAttributes;
 	AttributeTableReaderSubsystem->GenerateNRandomAttributes(NumAttributesInChromosome,CreatedAttributes);
 	
-	TObjectPtr<UChromosome> NewChromosome = CreateDefaultSubobject<UChromosome>(FName());
+	TObjectPtr<UChromosome> NewChromosome = Cast<UChromosome>(CreateDefaultSubobject(FName("Chromosome"),UChromosome::StaticClass(),UChromosome::StaticClass(),true,false));
 	NewChromosome->SetAttributes(CreatedAttributes);
 	return NewChromosome;
 }
