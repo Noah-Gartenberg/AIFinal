@@ -73,6 +73,13 @@ public:
 	
 	//called when enemies are killed
 	void OnChromosomeDestroyed(UChromosome* Killed);
+
+
+	/**
+	 * 
+	 * @return a chromosome instance with a random smattering of attributes of a certain amount
+	 */
+	TObjectPtr<UChromosome> CreateRandomChromosomeInstance(int NumAttributesInChromosome);
 private:
 	/**
 	 * Does the selection process by iterating through all of the enemy health components, and the closer the enemy is to death --- without being dead --- the more likely they are to be selected
@@ -80,11 +87,6 @@ private:
 	 */
 	TArray<int> Selection(TArray<UChromosome*>& Chromosomes, TArray<double>& CurrentHealthValues, TArray<double>& MaxHealthValues);
 
-	/**
-	 * 
-	 * @return a chromosome instance with a random smattering of attributes of a certain amount
-	 */
-	TObjectPtr<UChromosome> CreateRandomChromosomeInstance(int NumAttributesInChromosome);
 
 	/**
 	 * Singular crossover point selection, randomly decided

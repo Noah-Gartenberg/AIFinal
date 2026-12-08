@@ -19,7 +19,8 @@ public class EnemyAI : ModuleRules
                 "CoreUObject",
                 "Engine",
                 "Slate",
-                "SlateCore"
+                "SlateCore", 
+                "GeneticAlgorithm"
             }
         );
     }

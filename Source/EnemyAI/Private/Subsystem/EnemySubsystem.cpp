@@ -4,10 +4,18 @@
 #include "Subsystem/EnemySubsystem.h"
 
 #include "Kismet/GameplayStatics.h"
+#include "GeneticAlgorithm/Public/Subsystem/EvolutionSubsystem.h"
 
 UEnemySubsystem::UEnemySubsystem() : AllEnemies(TArray<AActor*>())
 {
 	AllEnemies = TArray<AActor*>();
+	ResetEnemyAndPlayerDeathDamageTrackingVariables();
+}
+
+void UEnemySubsystem::ResetEnemyAndPlayerDeathDamageTrackingVariables()
+{
+	EnemiesDeadSinceLastEvolution = 0;
+	EnemiesKilledBeforePlayerDamaged = 0;
 }
 
 void UEnemySubsystem::OnWorldBeginPlay(UWorld& InWorld)
@@ -15,4 +23,68 @@ void UEnemySubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	Super::OnWorldBeginPlay(InWorld);
 
 	UGameplayStatics::GetAllActorsOfClass(&InWorld,EnemyBaseClass,AllEnemies);
+
+	SetUpAllEnemyChromosomes();
 }
+
+void UEnemySubsystem::SetUpAllEnemyChromosomes()
+{
+	UEvolutionSubsystem* EvolutionSubsystem = GetWorld()->GetGameInstance()->GetSubsystem<UEvolutionSubsystem>();
+	for (int i = 0; i < AllEnemies.Num(); i++)
+	{
+		Cast<IEvolveable>(AllEnemies[i])->SetChromosome(EvolutionSubsystem->CreateRandomChromosomeInstance(BaseNumAttributes));
+	}
+}
+
+void UEnemySubsystem::OnEnemyDead(APawn* DeadPawn, UChromosome* ChromosomeReference)
+{
+	UEvolutionSubsystem* EvolutionSubsystem = GetWorld()->GetGameInstance()->GetSubsystem<UEvolutionSubsystem>();
+	EvolutionSubsystem->OnChromosomeDestroyed(ChromosomeReference);
+
+	AllEnemies.Remove(DeadPawn);
+	EnemiesDeadSinceLastEvolution++;
+	EnemiesKilledBeforePlayerDamaged++;
+
+	if (EnemiesDeadSinceLastEvolution > EnemyDeathEvolutionThreshold)
+	{
+		TriggerEvolution(false);
+		ResetEnemyAndPlayerDeathDamageTrackingVariables();
+	}
+}
+
+void UEnemySubsystem::OnPlayerDied()
+{
+	TriggerEvolution(true);
+	
+}
+
+void UEnemySubsystem::OnPlayerDamaged()
+{
+	EnemiesKilledBeforePlayerDamaged = 0;
+}
+
+void UEnemySubsystem::TriggerEvolution(bool bPlayerDied)
+{
+	TArray<UChromosome*> Chromosomes = TArray<UChromosome*>();
+	for (int i = 0; i < AllEnemies.Num(); i++)
+	{
+		Chromosomes.Add(Cast<IEvolveable>(AllEnemies[i])->GetChromosome());
+	}
+
+	//TODO: UPDATE with actual health variables once interface done
+	TArray<double> CurrentHealthValues = TArray<double>();
+	for (int i = 0; i < AllEnemies.Num(); i++)
+	{
+		CurrentHealthValues.Add(FMath::RandRange(0,100));
+	}
+	
+	TArray<double> MaxHealthValues = TArray<double>();
+	for (int i = 0; i < AllEnemies.Num(); i++)
+	{
+		MaxHealthValues.Add(100);
+	}
+
+	UEvolutionSubsystem* EvolutionSubsystem = GetWorld()->GetGameInstance()->GetSubsystem<UEvolutionSubsystem>();
+	EvolutionSubsystem->ExecuteEvolution(Chromosomes,CurrentHealthValues,MaxHealthValues,bPlayerDied,EnemiesKilledBeforePlayerDamaged);
+}
+
